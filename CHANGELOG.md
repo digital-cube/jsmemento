@@ -9,6 +9,15 @@ share one version.
 
 ### Added
 
+- **The examples site and the service site from one process** (for SQLite, where only one
+  server process may open the file): `MEMENTO_SERVICE_UI_DIR` serves the service site to the
+  requests whose `Host` is `MEMENTO_SERVICE_HOST` (default: the host of `MEMENTO_SERVICE_URL`),
+  every other host still the examples site (`MEMENTO_UI_DIR`); the `menu` collection answers
+  each host with its own file (`MEMENTO_SERVICE_MENU_PATH`, the image's
+  `/app/config/menu-service.yaml`). Static files and pages are pinned to their site, the API is
+  the same on both. All optional: the one-site setup is unchanged
+  ([SQLITE.md § Both sites from one process](docs/SQLITE.md#both-sites-from-one-process)).
+
 - **Production of the examples and service sites**: `https://examples.memento-service.org` and
   `https://service.memento-service.org` run release 1.1.0 natively on
   `digitalcube-production-websites` — `deploy/examples/prod.sh` (one script for both: a release

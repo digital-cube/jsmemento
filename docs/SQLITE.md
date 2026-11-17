@@ -26,7 +26,7 @@ Contents: [SQLite or PostgreSQL](#sqlite-or-postgresql) · [Quick start](#quick-
 | UDC collections (`events`, `cpu_load`, `activity`, `menu`, the service site's collections), filters, sorts, paging | yes | yes, with the same answers (`packages/server/test/parity.test.ts`) |
 | the `/ws` stream | yes. With Redis, across processes | yes, from the one process (the in-process bus) |
 | daily quotas and rate limits | yes. Shared through Redis, or per process without it | yes, in the process: the quota from the usage table, rate limits in memory |
-| self-service accounts and the service site | yes. The service site is a second container (`service`) | accounts: yes. The service site: **instead of** the examples site, from the one process ([below](#accounts-and-the-service-site)) |
+| self-service accounts and the service site | yes. The service site is a second container (`service`) | yes, from the one process: the service site alone, or next to the examples site on its own host name ([below](#accounts-and-the-service-site)) |
 | retention | `memento retention` (cron, or the `retention` service) | the same command, next to the running server |
 | Redis (`REDIS_URL`) | optional. Needed for more than one process | optional and not needed. It does **not** allow a second server process |
 | processes | any number of server processes | **one server process**; CLI commands may run next to it |
@@ -41,8 +41,7 @@ development box. The server and the CLI open the file directly. Beside Node ther
 install, start or upgrade.
 
 **Choose PostgreSQL** when you need more than one server process (for availability or load),
-the examples site and the service site side by side, or a database your operations already back
-up and monitor. It is the default (`docker-compose.yaml`) and the stage stack runs on it.
+or a database your operations already back up and monitor. It is the default (`docker-compose.yaml`) and the stage stack runs on it.
 
 ## Quick start: a server on a SQLite file
 
@@ -421,11 +420,13 @@ collections (`api_keys`, `api_key_events`, `api_key_activity`, `api_key_usage`, 
 server container, `service`, on the same database as `memento`. On SQLite that would be two
 server processes on one file, which is not supported ([below](#limits-and-known-differences)).
 
-**What a SQLite installation can do today:** run its one process as the service site instead
-of the examples site. One server serves one UI directory (`MEMENTO_UI_DIR`) and one menu
-(`MEMENTO_MENU_PATH`). The API under `/memento` is the whole API either way, so the service
-site's keys push and read events on the same process. These are the same variables the
-`service` container sets:
+**What a SQLite installation does instead:** its one process serves the service site, either
+alone (below) or next to the examples site
+([Both sites from one process](#both-sites-from-one-process)). Alone, the process serves the
+service site's UI directory (`MEMENTO_UI_DIR`) and menu (`MEMENTO_MENU_PATH`) in place of the
+examples site's. The API under `/memento` is the whole API either way, so the service site's
+keys push and read events on the same process. These are the same variables the `service`
+container sets:
 
 | variable | the examples site (image default) | the service site |
 |---|---|---|
@@ -483,13 +484,113 @@ docker exec memento-sqlite memento make-admin ana@example.com
 #   admin: ana@example.com
 ```
 
-**Both sites from one process is not possible today.** `MEMENTO_UI_DIR` names one directory and
-`MEMENTO_MENU_PATH` one menu, and nothing serves a second pair. An installation on SQLite
-chooses one. For a customer's own machine that is the service site: the examples site is a set
-of demos (its CPU monitor and activity feed need the `demo` pushers of
+For a customer's own machine the service site alone is usually enough: the examples site is a
+set of demos (its CPU monitor and activity feed need the `demo` pushers of
 [DEPLOYMENT.md](DEPLOYMENT.md#demo-pusher-profile-demo)). On the service site, as on
 PostgreSQL, the key page polls its collections every 10 s instead of using the stream
 (`/memento/ws` takes an API key, the site has only the cookie).
+
+### Both sites from one process
+
+When the demos should run next to the service site, the one process serves both and tells them
+apart by **host name**: requests for the service site's host get the service site, every other
+host the examples site. Three variables, all optional, so a one-site setup stays as it is:
+
+| variable | |
+|---|---|
+| `MEMENTO_SERVICE_UI_DIR` | turns it on: the service site's directory, `/app/ui-service` in the image. Needs `MEMENTO_UI_DIR` (the image's `/app/ui`) and `MEMENTO_ACCOUNTS=true` |
+| `MEMENTO_SERVICE_HOST` | the service site's host name. Default: the host of `MEMENTO_SERVICE_URL`. Without a port it matches any port |
+| `MEMENTO_SERVICE_MENU_PATH` | its sidebar, the `menu` collection as requests for that host read it. The image sets `/app/config/menu-service.yaml` |
+
+- **Static files and pages belong to one site.** A file of the examples site is a 404 on the
+  service host and the other way round; an unknown path that wants a page gets the page of the
+  request's site.
+- **The API under `/memento` is the same on both hosts,** with accounts on for the whole
+  process. The examples site does not notice: it still connects with the demo key
+  (`MEMENTO_DEMO_API_KEY`), and an API key wins over a cookie. The session cookie is host-only,
+  so the browser sends it to the service host alone. With accounts on, every key is metered,
+  the demo key included ([DEPLOYMENT.md § Quotas](DEPLOYMENT.md#quotas)); it only reads, so its
+  daily limit does not apply.
+- **The `Host` header decides.** Behind a proxy, pass the original one
+  (nginx: `proxy_set_header Host $host`) and give each site its own `server_name`, both
+  proxied to the same port. On one machine, `service.localhost` works without DNS: browsers
+  and curl resolve `*.localhost` to the loopback address.
+- **The service site needs a host name of its own.** If `MEMENTO_SERVICE_URL` names the same host
+  the examples site is reached on, every request goes to the service site.
+
+One container, one volume (the `compose.yaml` of [the image on SQLite](#the-image-on-sqlite)
+with the service site added):
+
+```yaml
+# compose.yaml: both sites from one memento process on one SQLite file.
+name: memento-sqlite
+
+services:
+  memento:
+    image: ${MEMENTO_IMAGE:-ghcr.io/digital-cube/jsmemento:latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: file:/data/memento.db
+      # the examples site (image default: MEMENTO_UI_DIR=/app/ui) for every other host name,
+      # the service site for the host of SERVICE_URL (or SERVICE_HOST)
+      MEMENTO_SERVICE_UI_DIR: /app/ui-service
+      MEMENTO_SERVICE_HOST: ${SERVICE_HOST:-}
+      MEMENTO_ACCOUNTS: "true"
+      MEMENTO_SERVICE_URL: ${SERVICE_URL:-http://service.localhost:3000}
+      MEMENTO_DEMO_API_KEY: ${DEMO_API_KEY:-}
+      MEMENTO_BREVO_API_KEY: ${BREVO_API_KEY:-}
+      MEMENTO_MAIL_FROM: ${MAIL_FROM:-}
+      MEMENTO_TRUST_PROXY: ${TRUST_PROXY:-}
+    ports:
+      - "${MEMENTO_PORT:-3000}:3000"
+    volumes:
+      - memento-data:/data
+
+volumes:
+  memento-data:
+```
+
+This run used an image built from the repository (`jsmemento:two-sites`), a fresh volume, and
+port 9311:
+
+```sh
+export COMPOSE_PROJECT_NAME=memento-sqlite MEMENTO_IMAGE=jsmemento:two-sites MEMENTO_PORT=9311 \
+    SERVICE_URL=http://service.localhost:9311
+docker compose up -d
+docker compose exec -T memento memento create-tenant demo --name Demo
+docker compose exec -T memento memento create-key --tenant demo --scopes read --name examples-demo
+export DEMO_API_KEY=mk_…          # the key just printed
+docker compose up -d              # again: the server checks the demo key at start
+docker compose logs --no-log-prefix memento | grep -E 'menu|service site|web UI' | jq -c '{msg, host, root, path}'
+#   {"msg":"serving the menu UDC collection","host":null,"root":null,"path":"/app/config/menu.yaml"}
+#   {"msg":"serving the menu UDC collection of the service site","host":"service.localhost","root":null,"path":"/app/config/menu-service.yaml"}
+#   {"msg":"serving the web UI at / and /en/","host":null,"root":"/app/ui","path":null}
+#   {"msg":"serving the service site to requests for its Host; every other Host gets the web UI above","host":"service.localhost","root":"/app/ui-service","path":null}
+
+for h in localhost service.localhost; do curl -s http://$h:9311/ | grep -o '<title>[^<]*</title>'; done
+#   <title>memento examples</title>
+#   <title>memento service</title>
+
+# the examples site, as before: the demo key, no cookie, its own menu
+D=$(curl -s localhost:9311/memento/api/demo | jq -r .data.api_key)
+curl -s localhost:9311/memento/udc/list -H "authorization: Bearer $D" -H 'content-type: application/json' \
+    -d '{"collection":"menu"}' | jq -c '[.payload.rows[] | select(.depth == 0) | .code]'
+#   ["HOME","EXAMPLES","COLLECTIONS"]
+
+# the service site: register, then its menu with the cookie
+curl -s service.localhost:9311/memento/auth/register -c jar.txt -H 'content-type: application/json' \
+    -d '{"email":"ana@example.com","password":"correct horse battery","name":"Ana","terms":true}' | jq -c .data.user.email
+#   "ana@example.com"
+curl -s service.localhost:9311/memento/udc/list -b jar.txt -H 'content-type: application/json' \
+    -d '{"collection":"menu"}' | jq -c '[.payload.rows[] | select(.depth == 0) | .code]'
+#   ["HOME","KEYS","CLIENTS","ACCOUNT","ADMIN"]
+# the cookie is the service host's: curl, like a browser, does not send it to localhost
+curl -s localhost:9311/memento/udc/list -b jar.txt -H 'content-type: application/json' -d '{"collection":"menu"}' | jq -c .payload.message
+#   "missing API key"
+```
+
+The client zips under `/clients/*.zip` are the service site's, so they are served on its host and
+name `MEMENTO_SERVICE_URL`.
 
 ## The CLI next to a running server
 
@@ -667,8 +768,9 @@ does the same by hand. Migrations are forward-only, so rolling back means restor
   connection and do not wait. A write that gets no turn within 10 s fails its request (`500`).
   With one server and short CLI commands that should not happen. A CLI command waits up to
   10 s too.
-- **The service site or the examples site**, one per process
-  ([above](#accounts-and-the-service-site)), not both.
+- **Both sites from one process tell each other apart by host name**
+  ([above](#both-sites-from-one-process)): the service site needs a name of its own, not a path
+  under the examples site.
 - **Boolean UDC fields** (`is_admin`, `email_verified`, `disabled` in the service site's admin
   collections) are stored as 0/1. They filter on `true` / `false` (or `"true"` / `"false"`) and
   read back as booleans, on both databases. Any other value is a `validation_error`.

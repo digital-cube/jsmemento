@@ -135,6 +135,13 @@ export interface MementoPluginOptions {
    */
   menu?: string;
   /**
+   * Menus by the request's `Host`, served as the same `menu` collection: a request whose Host
+   * is one of these keys reads that file instead of `menu` (`menuCollection`'s `hostFiles`).
+   * The service site's sidebar when one process serves both sites (`MEMENTO_SERVICE_HOST`).
+   * Needs `menu`; each file must exist. Default: none.
+   */
+  hostMenus?: Record<string, string>;
+  /**
    * A read-only API key `GET /api/demo` hands out (no auth), so the examples site connects
    * without the visitor pasting one. Checked while the plugin registers: an unknown, revoked
    * or not exactly `read`-scoped key fails startup (`DemoKeyError`). Default: none → 404.
@@ -336,7 +343,11 @@ export const mementoPlugin: FastifyPluginAsync<MementoPluginOptions> = async (ap
         ...(accounts ? { accounts: { quota } } : {}),
       });
     if (options.menu) {
-      const menu = menuCollection({ file: options.menu, registry });
+      const menu = menuCollection({
+        file: options.menu,
+        registry,
+        ...(options.hostMenus ? { hostFiles: options.hostMenus } : {}),
+      });
       // With accounts the menu is read by a signed-in user too: the service site has no key.
       if (sessions && registry instanceof MementoRegistry) {
         registry.register({ ...menu, auth: "key_or_session" });
@@ -354,8 +365,9 @@ export interface BuildAppOptions extends MementoPluginOptions {
   /** pino options, `false` to silence, `true` for defaults. */
   logger?: FastifyServerOptions["logger"];
   /**
-   * A built web UI (the examples site) served at `/` and `/en/` next to the API (`uiRoutes`).
-   * Default: none — only the API answers.
+   * A built web UI (the examples site) served at `/` and `/en/` next to the API (`uiRoutes`),
+   * and with `ui.hosts` further sites by the request's Host (the service site). Default:
+   * none — only the API answers.
    */
   ui?: Omit<UiOptions, "apiPrefix">;
   /** Fastify `trustProxy`: client IP / protocol from `X-Forwarded-*` (behind nginx). */

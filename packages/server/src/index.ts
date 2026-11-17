@@ -161,6 +161,7 @@ export {
   serializeTemplate,
 } from "./services/templates.js";
 export { createTenant, getTenantBySlug, listTenants, serializeTenant } from "./services/tenants.js";
+export { matchHost, normalizeHost } from "./sites.js";
 export { type EventFeed, LocalBus, RedisFeed, type RedisFeedOptions } from "./stream/feed.js";
 export {
   type ConnectionInfo,
@@ -222,6 +223,8 @@ export {
 } from "./udc/collections.js";
 export {
   DEFAULT_MENU_PATH,
+  DEFAULT_SERVICE_MENU_PATH,
+  HostMenuSource,
   MENU_COLLECTION,
   MENU_COLLECTION_ICONS,
   MENU_VIEW,

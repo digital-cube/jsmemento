@@ -162,7 +162,9 @@ export const udcRoutes: FastifyPluginAsync<UdcRoutesOptions> = async (
     const collection = collectionOf(request.body);
     const auth = collection === null ? null : collectionAuth(registry, collection);
     try {
-      const tenant = await authenticate(request, reply, action, auth);
+      const authenticated = await authenticate(request, reply, action, auth);
+      const host = request.headers.host;
+      const tenant = host ? { ...authenticated, host } : authenticated;
       const header = request.headers[LOCALE_HEADER];
       const asked = Array.isArray(header) ? header[0] : header;
       if (asked) {

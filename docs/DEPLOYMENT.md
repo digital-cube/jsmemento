@@ -195,6 +195,9 @@ What the server reads when it starts; the CLI in the image reads the same `DATAB
 | `MEMENTO_API_PREFIX` | `/memento` | Path every route is mounted under. |
 | `MEMENTO_UI_DIR` | `/app/ui` (image) · unset | Built web UI (the examples site, `apps/examples`) served at `/` and `/en/`; unset → API only. The `service` container: `/app/ui-service`. |
 | `MEMENTO_MENU_PATH` | `/app/config/menu.yaml` (image) · `menu.yaml` at the repository root | The examples site's sidebar, served as the `menu` UDC collection. Missing → no `menu` collection (warning); the site shows its built-in entries. |
+| `MEMENTO_SERVICE_UI_DIR` | *(unset)* | The service site (`/app/ui-service` in the image) served by **this** process next to the examples site (`MEMENTO_UI_DIR`), to the requests whose `Host` is `MEMENTO_SERVICE_HOST`; every other host still gets the examples site. For SQLite, where one process serves both ([SQLITE.md § Both sites from one process](SQLITE.md#both-sites-from-one-process)). Needs `MEMENTO_UI_DIR` and `MEMENTO_ACCOUNTS=true`. Unset → one site per process, as the two containers of `docker-compose.yaml` run them. |
+| `MEMENTO_SERVICE_HOST` | the host of `MEMENTO_SERVICE_URL` | The host name the service site answers on (`service.example.org`, `service.localhost`); without a port it matches any port. The `Host` header decides, so a proxy must pass it (`proxy_set_header Host $host`). Read only with `MEMENTO_SERVICE_UI_DIR`. |
+| `MEMENTO_SERVICE_MENU_PATH` | `/app/config/menu-service.yaml` (image) · `menu-service.yaml` at the repository root | The service site's sidebar: the `menu` UDC collection as requests on `MEMENTO_SERVICE_HOST` read it. Missing file → that host gets `MEMENTO_MENU_PATH` (warning). Read only with `MEMENTO_SERVICE_UI_DIR`. |
 | `MEMENTO_DEMO_API_KEY` | *(unset)* | Read-only key `GET <prefix>/api/demo` hands to the examples site ([Demo key](#demo-key-examples-site)). Not exactly `read`, unknown or revoked → the server does not start. Compose: `DEMO_API_KEY`. |
 | `MEMENTO_DEFAULT_LOCALE` | `en` | Locale events are rendered in when a request names none. |
 | `MEMENTO_LOOKUPS_PATH` | `/app/config/lookups.yaml` | Vocabulary file. Missing → lookups disabled (warning). |
@@ -271,8 +274,9 @@ every user and key. It is a **second container of the same image**, `service` in
 | host port | `MEMENTO_PORT` (3000) | `SERVICE_PORT` (8201) |
 
 On SQLite there is one server process per file, so no second container: that process serves
-the service site *instead of* the examples site, with the same variables
-([SQLITE.md § Accounts and the service site](SQLITE.md#accounts-and-the-service-site)).
+the service site alone, with the same variables, or both sites by host name with
+`MEMENTO_SERVICE_UI_DIR` ([SQLITE.md § Accounts and the service site](SQLITE.md#accounts-and-the-service-site)).
+On PostgreSQL that works too, but two containers can be restarted and scaled on their own.
 
 Both share `DATABASE_URL`, `REDIS_URL` and the lookups, so a key created on the service site
 pushes events to either container (`MEMENTO_URL=https://service.memento-service.org/memento`
@@ -680,7 +684,8 @@ process, no PostgreSQL and no Redis), point `DATABASE_URL` at a file and leave `
 unset: `DATABASE_URL=file:/data/memento.db` in the image, with `/data` on a volume. The server
 creates and migrates the file at start; the `memento` CLI works next to it. Which database fits
 (a feature-by-feature table), the quick start, the image and a Compose file without `postgres`
-and `redis`, embedding, accounts and the service site, the CLI next to the server, backups with
+and `redis`, embedding, accounts and the service site (alone, or next to the examples site in
+one process), the CLI next to the server, backups with
 `VACUUM INTO`, and the limits are in the guide: **[SQLITE.md](SQLITE.md)**.
 
 ## Checking a deployment

@@ -33,6 +33,11 @@ export interface TenantContext {
    * (`X-Memento-Locale` on `/udc/*`); `undefined`: the server's default locale.
    */
   locale?: string;
+  /**
+   * The request's `Host` header (`/udc/*`): a collection that answers per site reads it (the
+   * `menu` of a process serving the examples and the service site, `sites.ts`).
+   */
+  host?: string;
 }
 
 const storage = new AsyncLocalStorage<TenantContext>();

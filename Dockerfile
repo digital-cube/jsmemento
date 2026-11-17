@@ -16,7 +16,9 @@ RUN pnpm install --frozen-lockfile
 # …the examples site (apps/examples, Vite build), served by the server at / and /en/
 # (MEMENTO_UI_DIR), its sidebar the menu.yaml copied next to lookups.yaml (MEMENTO_MENU_PATH),
 # and the service site (apps/service) the second container serves from /app/ui-service with
-# MEMENTO_MENU_PATH=/app/config/menu-service.yaml (docker-compose.yaml, service `service`).
+# MEMENTO_MENU_PATH=/app/config/menu-service.yaml (docker-compose.yaml, service `service`),
+# or next to the examples site from one process with MEMENTO_SERVICE_UI_DIR=/app/ui-service
+# (MEMENTO_SERVICE_MENU_PATH, set below; docs/SQLITE.md).
 RUN pnpm turbo run build --filter=@jsmemento/cli... --filter=@jsmemento/examples --filter=@jsmemento/service
 # Standalone copies of @jsmemento/server and @jsmemento/cli with their production dependencies;
 # the workspace packages they use (@jsmemento/core, @jsmemento/lookups, …) are copied in, not
@@ -46,6 +48,7 @@ ENV NODE_ENV=production \
     MEMENTO_LOOKUPS_PATH=/app/config/lookups.yaml \
     MEMENTO_CANDIDATES_DIR=/data/candidates \
     MEMENTO_MENU_PATH=/app/config/menu.yaml \
+    MEMENTO_SERVICE_MENU_PATH=/app/config/menu-service.yaml \
     MEMENTO_UI_DIR=/app/ui
 WORKDIR /app
 COPY --from=build --chown=node:node /out/app /app

@@ -33,6 +33,13 @@ if (existsSync(config.lookups.path)) {
 const menuWarnings: string[] = [];
 const menu = existsSync(config.menuPath) ? config.menuPath : undefined;
 if (!menu) menuWarnings.push(`${config.menuPath} not found: no menu UDC collection`);
+// One process, two sites (MEMENTO_SERVICE_UI_DIR): the service site's Host reads its own menu.
+const site = config.serviceSite;
+const hostMenus: Record<string, string> = {};
+if (site && menu) {
+  if (existsSync(site.menuPath)) hostMenus[site.host] = site.menuPath;
+  else menuWarnings.push(`${site.menuPath} not found: the service site gets ${config.menuPath}`);
+}
 // With Redis, every process publishes there and streams what any process stored; without
 // it, one process streams its own events through an in-memory bus.
 let publisher: EventPublisher;
@@ -107,10 +114,21 @@ const app = await buildApp({
         ui: {
           root: config.uiDir,
           ...(config.quotaMail ? { serviceUrl: config.quotaMail.serviceUrl } : {}),
+          ...(site
+            ? {
+                hosts: {
+                  [site.host]: {
+                    root: site.uiDir,
+                    ...(config.quotaMail ? { serviceUrl: config.quotaMail.serviceUrl } : {}),
+                  },
+                },
+              }
+            : {}),
         },
       }
     : {}),
   ...(menu ? { menu } : {}),
+  ...(Object.keys(hostMenus).length > 0 ? { hostMenus } : {}),
   // Refuses to start (DemoKeyError) unless the key resolves and is read-only.
   ...(config.demoApiKey ? { demoApiKey: config.demoApiKey } : {}),
 }).catch(async (error: unknown) => {
@@ -127,6 +145,9 @@ app.log.info(
 );
 for (const warning of [...lookupWarnings, ...menuWarnings]) app.log.warn(warning);
 if (menu) app.log.info({ path: menu }, "serving the menu UDC collection");
+for (const [host, path] of Object.entries(hostMenus)) {
+  app.log.info({ host, path }, "serving the menu UDC collection of the service site");
+}
 if (config.demoApiKey) app.log.info("GET /api/demo hands out the read-only demo key");
 if (config.accounts) {
   app.log.info(
@@ -150,6 +171,12 @@ if (config.accounts) {
   );
 }
 if (config.uiDir) app.log.info({ root: config.uiDir }, "serving the web UI at / and /en/");
+if (site) {
+  app.log.info(
+    { root: site.uiDir, host: site.host },
+    "serving the service site to requests for its Host; every other Host gets the web UI above",
+  );
+}
 
 app.addHook("onClose", async () => {
   await publisher.close();

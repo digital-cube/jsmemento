@@ -1,7 +1,8 @@
 import { LocaleSchema } from "@jsmemento/core";
 import { z } from "zod";
 import { DEFAULT_LOOKUPS_PATH } from "./lookups.js";
-import { DEFAULT_MENU_PATH } from "./udc/menu.js";
+import { normalizeHost } from "./sites.js";
+import { DEFAULT_MENU_PATH, DEFAULT_SERVICE_MENU_PATH } from "./udc/menu.js";
 
 const booleanish = z
   .enum(["true", "false", "1", "0", "yes", "no"])
@@ -35,6 +36,12 @@ const ConfigSchema = z.object({
   MEMENTO_WS_MAX_BUFFERED: z.coerce.number().int().min(1).default(1000),
   MEMENTO_UI_DIR: z.string().optional(),
   MEMENTO_MENU_PATH: z.string().optional(),
+  MEMENTO_SERVICE_UI_DIR: z.string().optional(),
+  MEMENTO_SERVICE_MENU_PATH: z.string().optional(),
+  MEMENTO_SERVICE_HOST: z
+    .string()
+    .regex(/^[\w.-]+(:\d+)?$|^\[[\da-fA-F:.]+\](:\d+)?$/, "a host name, optionally with :port")
+    .optional(),
   MEMENTO_DEMO_API_KEY: z.string().optional(),
   MEMENTO_ACCOUNTS: booleanish.default(false),
   MEMENTO_SERVICE_URL: z.url({ protocol: /^https?$/ }).optional(),
@@ -78,6 +85,20 @@ export interface QuotaMailConfig {
   mailFrom: { name: string; email: string } | null;
 }
 
+/**
+ * The service site served by the same process as the examples site (`MEMENTO_SERVICE_UI_DIR`):
+ * a request whose `Host` is `host` gets it, every other request the examples site. For a SQLite
+ * installation, where only one server process may open the file.
+ */
+export interface ServiceSiteConfig {
+  /** Normalized (`normalizeHost`): `MEMENTO_SERVICE_HOST`, else the host of `MEMENTO_SERVICE_URL`. */
+  host: string;
+  /** The built service site (`apps/service`). */
+  uiDir: string;
+  /** Its sidebar, the `menu` collection for that Host (`MEMENTO_SERVICE_MENU_PATH`). */
+  menuPath: string;
+}
+
 /** Quota defaults a tenant without its own values gets (read by the keys management). */
 export interface LimitsConfig {
   defaultMaxKeys: number;
@@ -115,6 +136,8 @@ export interface Config {
   uiDir: string | null;
   /** The menu YAML served as the `menu` UDC collection (`MEMENTO_MENU_PATH`). */
   menuPath: string;
+  /** `null` → one site per process (`MEMENTO_UI_DIR`), as before. */
+  serviceSite: ServiceSiteConfig | null;
   /**
    * A read-only key `GET /api/demo` hands to the examples site (`MEMENTO_DEMO_API_KEY`);
    * `null` → no demo key, the route answers 404.
@@ -154,6 +177,28 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       mailFrom: from ? parseMailFrom(from) : null,
     };
   }
+  let serviceSite: ServiceSiteConfig | null = null;
+  if (parsed.MEMENTO_SERVICE_UI_DIR) {
+    if (!parsed.MEMENTO_UI_DIR) {
+      throw new Error(
+        "MEMENTO_SERVICE_UI_DIR serves the service site next to MEMENTO_UI_DIR, which is unset " +
+          "(for the service site alone, set MEMENTO_UI_DIR to it)",
+      );
+    }
+    if (!parsed.MEMENTO_ACCOUNTS) {
+      throw new Error(
+        "MEMENTO_SERVICE_UI_DIR needs MEMENTO_ACCOUNTS on (the service site signs in)",
+      );
+    }
+    // MEMENTO_SERVICE_URL is set: accounts require it.
+    const host =
+      parsed.MEMENTO_SERVICE_HOST ?? new URL(parsed.MEMENTO_SERVICE_URL as string).hostname;
+    serviceSite = {
+      host: normalizeHost(host),
+      uiDir: parsed.MEMENTO_SERVICE_UI_DIR,
+      menuPath: parsed.MEMENTO_SERVICE_MENU_PATH ?? DEFAULT_SERVICE_MENU_PATH,
+    };
+  }
   const accounts: AccountsConfig | null =
     parsed.MEMENTO_ACCOUNTS && quotaMail
       ? { ...quotaMail, sessionDays: parsed.MEMENTO_SESSION_DAYS }
@@ -180,6 +225,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     },
     uiDir: parsed.MEMENTO_UI_DIR ?? null,
     menuPath: parsed.MEMENTO_MENU_PATH ?? DEFAULT_MENU_PATH,
+    serviceSite,
     demoApiKey: parsed.MEMENTO_DEMO_API_KEY?.trim() || null,
     accounts,
     quotaMail,
