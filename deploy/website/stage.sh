@@ -217,8 +217,9 @@ check() {
   echo "    200"
   # The site's own 404, not the old app behind the wildcard vhost.
   code="$(local_code /no-such-page/)"
-  if [[ "$code" != 404 ]] ||
-    ! curl -s --max-time 15 -H "Host: $HOST" http://127.0.0.1/no-such-page/ | grep -q 'memento'; then
+  # Read the page first: `curl | grep -q` under pipefail fails when grep stops early (SIGPIPE).
+  body="$(curl -s --max-time 15 -H "Host: $HOST" http://127.0.0.1/no-such-page/ || true)"
+  if [[ "$code" != 404 ]] || ! grep -q 'memento' <<<"$body"; then
     echo "stage.sh: FAILED — a missing page answers $code, not the site's 404" >&2
     exit 5
   fi
