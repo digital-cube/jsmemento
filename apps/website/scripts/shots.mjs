@@ -8,11 +8,9 @@
  * picks them up. Re-run it when an example's look changes; the webp files are committed.
  *
  * Themes. The examples site follows @jsudc/react's theme: `html.dark` when localStorage
- * `udc-theme` is "dark" (ThemeProvider, THEME_STORAGE_KEY). @jsmemento/ui-shell has no dark
- * tokens and the site mounts no ThemeProvider yet, so today a dark shot would be the light one:
- * THEMES is ["light"] and the home page shows the light shot in both of its own themes. Once
- * the examples site has a dark theme, add "dark" here and run this again; the component picks
- * up <name>-dark.webp by itself.
+ * `udc-theme` is "dark" (ThemeProvider, THEME_STORAGE_KEY; @jsmemento/ui-shell's `.dark`
+ * tokens and the header's light / dark switch). Each page is shot in both; the home page shows
+ * <name>-dark.webp in its own dark theme.
  *
  * SHOTS_BASE     the examples site to shoot (default EXAMPLE_URL from src/site.mjs)
  * SHOTS_SCALE    device pixel ratio (default 2)
@@ -31,7 +29,7 @@ const OUT = join(ROOT, "src", "assets", "examples");
 const BASE = (process.env.SHOTS_BASE || EXAMPLE_URL).replace(/\/$/, "");
 const SCALE = Number(process.env.SHOTS_SCALE || 2);
 const VIEWPORT = { width: 1280, height: 800 };
-const THEMES = ["light"];
+const THEMES = ["light", "dark"];
 
 /**
  * One entry per page, in the order of menu.yaml. `prepare` runs on the loaded page before the

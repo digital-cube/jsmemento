@@ -200,16 +200,23 @@ function shikiLangOf(name: string): string {
 
 export type Highlight = (source: string, name: string) => Promise<string | undefined>;
 
-/** Shiki with the `github-light` theme and only the grammars the clients need. */
+/**
+ * Shiki with `github-light` and `github-dark` (the dark colours inline as `--shiki-dark*`,
+ * switched on by `.dark` in app.css) and only the grammars the clients need.
+ */
 export async function shikiHighlight(): Promise<Highlight> {
   const { createHighlighter } = await import("shiki");
   const langs = [...new Set(Object.values(SHIKI_LANG))];
-  const highlighter = await createHighlighter({ themes: ["github-light"], langs });
+  const highlighter = await createHighlighter({ themes: ["github-light", "github-dark"], langs });
   return async (source, name) => {
     const lang = shikiLangOf(name);
     return lang === "text"
       ? undefined
-      : highlighter.codeToHtml(source, { lang, theme: "github-light" });
+      : highlighter.codeToHtml(source, {
+          lang,
+          themes: { light: "github-light", dark: "github-dark" },
+          defaultColor: "light",
+        });
   };
 }
 

@@ -201,6 +201,26 @@ describe("the site", () => {
     expect(screen.queryByText("CPU monitor", { selector: "h1" })).toBeNull();
   });
 
+  it("switches light / dark from the header, html.dark kept in udc-theme", async () => {
+    vi.stubGlobal("fetch", udcServer().fetch);
+    localStorage.setItem("udc-theme", "dark");
+    const first = render(<App />);
+    const toggle = await screen.findByTestId("theme-switch");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(toggle.getAttribute("aria-label")).toBe("Light theme");
+    fireEvent.click(toggle);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(localStorage.getItem("udc-theme")).toBe("light");
+    expect(screen.getByTestId("theme-switch").getAttribute("aria-label")).toBe("Dark theme");
+    first.unmount();
+
+    render(<App />);
+    fireEvent.click(await screen.findByTestId("theme-switch"));
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("udc-theme")).toBe("dark");
+    document.documentElement.classList.remove("dark");
+  });
+
   it("keeps working under /en/", async () => {
     expect(routerBasename("/en/")).toBe("/en");
     expect(routerBasename("/en")).toBe("/en");

@@ -4,6 +4,7 @@ import {
   createRendererRegistry,
   createUdcQueryClient,
   type Locale,
+  ThemeProvider,
   UdcI18nProvider,
   UdcProvider,
   udcKeys,
@@ -65,18 +66,24 @@ export function ServiceProviders({
   children: ReactNode;
 }) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <UdcI18nProvider messages={SERVICE_MESSAGES} locale={locale} onLocaleChange={onLocaleChange}>
-        <UdcProvider client={client} renderers={renderers}>
-          <TooltipProvider>
-            <Toaster>
-              <SessionWatch />
-              {children}
-            </Toaster>
-          </TooltipProvider>
-        </UdcProvider>
-      </UdcI18nProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <UdcI18nProvider
+          messages={SERVICE_MESSAGES}
+          locale={locale}
+          onLocaleChange={onLocaleChange}
+        >
+          <UdcProvider client={client} renderers={renderers}>
+            <TooltipProvider>
+              <Toaster>
+                <SessionWatch />
+                {children}
+              </Toaster>
+            </TooltipProvider>
+          </UdcProvider>
+        </UdcI18nProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

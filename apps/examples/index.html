@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
+    <!-- @jsudc/react's ThemeProvider: html.dark from localStorage udc-theme, before the first paint. -->
+    <script>
+      try {
+        if (localStorage.getItem("udc-theme") === "dark") document.documentElement.classList.add("dark");
+      } catch {}
+    </script>
     <title>memento examples</title>
   </head>
   <body>

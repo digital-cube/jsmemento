@@ -9,6 +9,14 @@ share one version.
 
 ### Added
 
+- **A dark theme for the examples site and the service site**: a light / dark switch in the
+  header next to EN / SR (`ThemeSwitch` of `@jsmemento/ui-shell`, `@jsudc/react`'s
+  `ThemeProvider` / `useTheme()`, kept in localStorage `udc-theme`, `html.dark` set before the
+  first paint). `@jsmemento/ui-shell`'s `shell.css` has a `.dark` block for its `--cm-*` tokens
+  plus `--cm-on-accent`, `--cm-shadow`, `--cm-sunken`; the service site's source files are
+  highlighted with `github-dark` too. `@jsmemento/react`'s `styles.css` gets two tokens for what
+  was a literal white, `--memento-field` (inputs, chat bubbles) and `--memento-on-ink` (button
+  text), both `#fff` by default, so a dark theme can set them.
 - **The examples site and the service site from one process** (for SQLite, where only one
   server process may open the file): `MEMENTO_SERVICE_UI_DIR` serves the service site to the
   requests whose `Host` is `MEMENTO_SERVICE_HOST` (default: the host of `MEMENTO_SERVICE_URL`),

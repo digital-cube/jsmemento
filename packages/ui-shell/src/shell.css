@@ -10,9 +10,36 @@
   --cm-live: #16a34a;
   --cm-wait: #d97706;
   --cm-down: #dc2626;
+  /* Text on an accent background, and the shadow of a popover. */
+  --cm-on-accent: #fff;
+  --cm-shadow: 0 12px 32px rgb(15 23 42 / 14%);
+  /* A recessed surface: code, a usage track, a table head. */
+  --cm-sunken: #f4f5f7;
+  color-scheme: light;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--cm-ink);
   background: var(--cm-bg);
+}
+
+/*
+ * Dark: `html.dark`, set by @jsudc/react's ThemeProvider (localStorage `udc-theme`) — the same
+ * class jsudc's own `.dark` tokens in styles.css follow, so the shell and the data views switch
+ * together. The values sit next to jsudc's dark surfaces (oklch 16% / 19.5% / 28.5%).
+ */
+:root.dark {
+  --cm-bg: #0d1016;
+  --cm-panel: #151920;
+  --cm-ink: #e6e9ef;
+  --cm-muted: #98a1b0;
+  --cm-line: #282e38;
+  --cm-accent: #7aa2ff;
+  --cm-live: #4ade80;
+  --cm-wait: #fbbf24;
+  --cm-down: #f87171;
+  --cm-on-accent: #0b1220;
+  --cm-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  --cm-sunken: #1c212a;
+  color-scheme: dark;
 }
 
 * {
@@ -205,7 +232,7 @@ body {
 }
 
 .btn--primary {
-  color: #fff;
+  color: var(--cm-on-accent);
   background: var(--cm-accent);
   border-color: var(--cm-accent);
 }
@@ -223,6 +250,18 @@ body {
 .btn__icon {
   width: 16px;
   height: 16px;
+}
+
+/* A button that is only an icon (the theme switch). */
+.btn--icon {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+  color: var(--cm-muted);
+}
+
+.btn--icon:hover {
+  color: var(--cm-ink);
 }
 
 .badge {
@@ -419,6 +458,11 @@ body {
   background: hsl(var(--feed-hue) 70% 90%);
 }
 
+.dark .feed__avatar {
+  color: hsl(var(--feed-hue) 75% 82%);
+  background: hsl(var(--feed-hue) 35% 24%);
+}
+
 .feed__body {
   min-width: 0;
 }
@@ -597,7 +641,7 @@ a.feed__chip--link:hover {
 
 .window__option[aria-pressed="true"] {
   position: relative;
-  color: #fff;
+  color: var(--cm-on-accent);
   background: var(--cm-accent);
   border-color: var(--cm-accent);
 }

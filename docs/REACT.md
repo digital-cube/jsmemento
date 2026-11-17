@@ -141,6 +141,7 @@ overriding the custom properties on `.memento`:
   --memento-ink: #1c2b2a;        --memento-paper: #eef2f0;   --memento-surface: #f8faf9;
   --memento-rule: #c9d3cf;       --memento-muted: #5e706c;
   --memento-live: #0f8b6c;       --memento-offline: #c2412d; --memento-highlight: #ffe9a8;
+  --memento-field: #fff;         --memento-on-ink: #fff;      /* inputs and chat bubbles; button text */
   --memento-story-font: Georgia, serif;   /* the "What happened" column and chat text */
 }
 ```

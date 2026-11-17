@@ -12,6 +12,8 @@ export const EXAMPLES_MESSAGES: Messages = {
     TAGLINE: { en: "examples", sr: "primeri" },
     NAV_MENU: { en: "Examples menu", sr: "Meni primera" },
     LANGUAGE: { en: "Language", sr: "Jezik" },
+    THEME_DARK: { en: "Dark theme", sr: "Tamna tema" },
+    THEME_LIGHT: { en: "Light theme", sr: "Svetla tema" },
     SETTINGS: { en: "Settings", sr: "Podešavanja" },
     BASE_URL: { en: "API base URL", sr: "Osnovni URL API-ja" },
     API_KEY: { en: "API key", sr: "API ključ" },

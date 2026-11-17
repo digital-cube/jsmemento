@@ -3,6 +3,7 @@ import {
   createRendererRegistry,
   createUdcQueryClient,
   type Locale,
+  ThemeProvider,
   UdcDataView,
   UdcI18nProvider,
   UdcProvider,
@@ -91,42 +92,44 @@ export function App() {
   const [basename] = useState(() => routerBasename(location.pathname));
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <UdcI18nProvider messages={EXAMPLES_MESSAGES} locale={locale} onLocaleChange={changeLocale}>
-        <UdcProvider client={client} renderers={renderers}>
-          <TooltipProvider>
-            <Toaster>
-              <SettingsProvider value={{ settings, connection, apply }}>
-                <BrowserRouter basename={basename}>
-                  <UdcReactRouterUrlState>
-                    <Routes>
-                      <Route element={<AppShell />}>
-                        <Route index element={<Navigate to={FIRST_EXAMPLE} replace />} />
-                        <Route path="examples/cpu-monitor" element={<CpuMonitorPage />} />
-                        <Route path="examples/activity" element={<ActivityPage />} />
-                        <Route path="examples/entity" element={<EntityPickerPage />} />
-                        <Route
-                          path="examples/entity/:instance_type/:instance_id"
-                          element={<EntityTimelinePage />}
-                        />
-                        <Route path="examples/chat" element={<ChatPage />} />
-                        <Route path="examples/tail" element={<TailPage />} />
-                        <Route path="examples/search" element={<SearchPage />} />
-                        <Route path="examples/rendering" element={<RenderingPage />} />
-                        <Route path="examples/chart" element={<ChartPage />} />
-                        {/* Every example of menu.yaml not built yet: a "planned" page. */}
-                        <Route path="examples/:slug" element={<PlannedExamplePage />} />
-                        <Route path="udc/:collection" element={<CollectionPage />} />
-                        <Route path="*" element={<Navigate to="/" replace />} />
-                      </Route>
-                    </Routes>
-                  </UdcReactRouterUrlState>
-                </BrowserRouter>
-              </SettingsProvider>
-            </Toaster>
-          </TooltipProvider>
-        </UdcProvider>
-      </UdcI18nProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <UdcI18nProvider messages={EXAMPLES_MESSAGES} locale={locale} onLocaleChange={changeLocale}>
+          <UdcProvider client={client} renderers={renderers}>
+            <TooltipProvider>
+              <Toaster>
+                <SettingsProvider value={{ settings, connection, apply }}>
+                  <BrowserRouter basename={basename}>
+                    <UdcReactRouterUrlState>
+                      <Routes>
+                        <Route element={<AppShell />}>
+                          <Route index element={<Navigate to={FIRST_EXAMPLE} replace />} />
+                          <Route path="examples/cpu-monitor" element={<CpuMonitorPage />} />
+                          <Route path="examples/activity" element={<ActivityPage />} />
+                          <Route path="examples/entity" element={<EntityPickerPage />} />
+                          <Route
+                            path="examples/entity/:instance_type/:instance_id"
+                            element={<EntityTimelinePage />}
+                          />
+                          <Route path="examples/chat" element={<ChatPage />} />
+                          <Route path="examples/tail" element={<TailPage />} />
+                          <Route path="examples/search" element={<SearchPage />} />
+                          <Route path="examples/rendering" element={<RenderingPage />} />
+                          <Route path="examples/chart" element={<ChartPage />} />
+                          {/* Every example of menu.yaml not built yet: a "planned" page. */}
+                          <Route path="examples/:slug" element={<PlannedExamplePage />} />
+                          <Route path="udc/:collection" element={<CollectionPage />} />
+                          <Route path="*" element={<Navigate to="/" replace />} />
+                        </Route>
+                      </Routes>
+                    </UdcReactRouterUrlState>
+                  </BrowserRouter>
+                </SettingsProvider>
+              </Toaster>
+            </TooltipProvider>
+          </UdcProvider>
+        </UdcI18nProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

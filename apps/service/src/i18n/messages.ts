@@ -12,6 +12,8 @@ export const SERVICE_MESSAGES: Messages = {
     TAGLINE: { en: "service", sr: "servis" },
     NAV_MENU: { en: "Service menu", sr: "Meni servisa" },
     LANGUAGE: { en: "Language", sr: "Jezik" },
+    THEME_DARK: { en: "Dark theme", sr: "Tamna tema" },
+    THEME_LIGHT: { en: "Light theme", sr: "Svetla tema" },
     LOG_IN: { en: "Log in", sr: "Prijava" },
     LOG_OUT: { en: "Log out", sr: "Odjava" },
     REGISTER: { en: "Register", sr: "Registracija" },

@@ -14,7 +14,7 @@
   background: var(--cm-panel);
   border: 1px solid var(--cm-line);
   border-radius: 10px;
-  box-shadow: 0 12px 32px rgb(15 23 42 / 14%);
+  box-shadow: var(--cm-shadow);
 }
 
 .connect {
@@ -103,7 +103,7 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: #fff;
+  color: var(--cm-on-accent);
   background: var(--cm-accent);
   border: 0;
   border-radius: 6px;
@@ -171,7 +171,7 @@
 }
 
 .entity__type.is-on {
-  color: #fff;
+  color: var(--cm-on-accent);
   background: var(--cm-accent);
   border-color: var(--cm-accent);
 }
@@ -365,6 +365,8 @@
 /* MementoChat in the site's colours. */
 .chat .memento {
   --memento-ink: var(--cm-ink);
+  --memento-field: var(--cm-panel);
+  --memento-on-ink: var(--cm-bg);
   --memento-muted: var(--cm-muted);
   --memento-rule: var(--cm-line);
   --memento-surface: var(--cm-panel);
@@ -378,6 +380,12 @@
 
 .chat .memento-chat__messages {
   max-height: none;
+}
+
+/* Dark: the avatars the way the feed's are. */
+.dark .chat .memento-avatar {
+  color: hsl(var(--memento-avatar-hue) 75% 82%);
+  background: hsl(var(--memento-avatar-hue) 35% 24%);
 }
 
 /* --- live tail ------------------------------------------------------------------------ */
@@ -433,7 +441,7 @@
 }
 
 .tail__type.is-on {
-  color: #fff;
+  color: var(--cm-on-accent);
   background: var(--cm-accent);
   border-color: var(--cm-accent);
 }
@@ -592,6 +600,8 @@
 /* MementoSearch in the site's colours. */
 .search__form .memento {
   --memento-ink: var(--cm-ink);
+  --memento-field: var(--cm-panel);
+  --memento-on-ink: var(--cm-bg);
   --memento-muted: var(--cm-muted);
   --memento-rule: var(--cm-line);
   --memento-surface: var(--cm-panel);
@@ -599,6 +609,12 @@
   --memento-live: var(--cm-live);
   --memento-offline: var(--cm-down);
   --memento-focus: var(--cm-accent);
+}
+
+/* Dark: a dark highlight behind the matched text (MementoChat's and MementoSearch's). */
+.dark .chat .memento,
+.dark .search__form .memento {
+  --memento-highlight: #5b4a14;
 }
 
 .search__sent {

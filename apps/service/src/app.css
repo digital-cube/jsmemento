@@ -500,7 +500,7 @@ a.btn {
   white-space: pre-wrap;
   word-break: break-all;
   text-align: left;
-  background: #f4f5f7;
+  background: var(--cm-sunken);
   border-radius: 6px;
 }
 
@@ -535,7 +535,7 @@ a.btn {
   padding: 10px 12px;
   white-space: pre-wrap;
   word-break: break-all;
-  background: #f4f5f7;
+  background: var(--cm-sunken);
   border: 1px solid var(--cm-line);
   border-radius: 6px;
   user-select: all;
@@ -634,7 +634,7 @@ a.btn {
   padding: 10px 12px;
   white-space: pre-wrap;
   word-break: break-all;
-  background: #f4f5f7;
+  background: var(--cm-sunken);
   border: 1px solid var(--cm-line);
   border-radius: 6px;
 }
@@ -678,7 +678,7 @@ a.btn {
 .clients__section code {
   padding: 1px 4px;
   font-size: 12.5px;
-  background: #f4f5f7;
+  background: var(--cm-sunken);
   border-radius: 4px;
 }
 
@@ -715,7 +715,7 @@ a.btn {
   justify-content: space-between;
   padding: 4px 6px 4px 12px;
   font-size: 12.5px;
-  background: #f4f5f7;
+  background: var(--cm-sunken);
   border-bottom: 1px solid var(--cm-line);
 }
 
@@ -759,4 +759,84 @@ a.btn {
   color: #a0a7b1;
   box-shadow: inset -1px 0 0 var(--cm-line);
   user-select: none;
+}
+
+/* --- dark (html.dark, @jsudc/react's ThemeProvider) -------------------------------------- */
+
+.dark .banner {
+  border-color: color-mix(in srgb, var(--cm-accent) 35%, var(--cm-line));
+  background: color-mix(in srgb, var(--cm-accent) 10%, var(--cm-panel));
+}
+
+.dark .banner[data-tone="bad"] {
+  border-color: color-mix(in srgb, var(--cm-down) 40%, var(--cm-line));
+  background: color-mix(in srgb, var(--cm-down) 12%, var(--cm-panel));
+  color: #fecaca;
+}
+
+.dark .banner[data-tone="ok"] {
+  border-color: color-mix(in srgb, var(--cm-live) 35%, var(--cm-line));
+  background: color-mix(in srgb, var(--cm-live) 10%, var(--cm-panel));
+  color: #bbf7d0;
+}
+
+.dark .chip {
+  background: color-mix(in srgb, var(--cm-ink) 9%, transparent);
+}
+
+.dark .chip[data-tone="ok"] {
+  background: color-mix(in srgb, var(--cm-live) 16%, transparent);
+  color: #86efac;
+}
+
+.dark .chip[data-tone="warn"] {
+  background: color-mix(in srgb, var(--cm-wait) 16%, transparent);
+  color: #fcd34d;
+}
+
+.dark .chip[data-tone="bad"] {
+  background: color-mix(in srgb, var(--cm-down) 16%, transparent);
+  color: #fca5a5;
+}
+
+.dark .chip[data-tone="info"] {
+  background: color-mix(in srgb, var(--cm-accent) 16%, transparent);
+  color: #bfdbfe;
+}
+
+.dark .usage__track {
+  background: var(--cm-sunken);
+}
+
+.dark .rowtable th {
+  background: var(--cm-sunken);
+}
+
+.dark .rowtable tr.is-link:hover,
+.dark .rowtable tr.is-link:focus-visible {
+  background: color-mix(in srgb, var(--cm-accent) 8%, transparent);
+}
+
+.dark .once__warning {
+  color: #fcd34d;
+  background: color-mix(in srgb, var(--cm-wait) 10%, var(--cm-panel));
+  border-color: color-mix(in srgb, var(--cm-wait) 35%, var(--cm-line));
+}
+
+/* The source files: shiki writes both themes inline (--shiki-dark*), github-dark here. */
+.dark .code,
+.dark .code__body {
+  background: #0d1117;
+}
+
+.dark .code__body .shiki,
+.dark .code__body .shiki span {
+  /* biome-ignore lint/complexity/noImportantStyles: shiki's colours are inline styles */
+  color: var(--shiki-dark) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: shiki's colours are inline styles */
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+.dark .code__body .line::before {
+  color: #6e7681;
 }
