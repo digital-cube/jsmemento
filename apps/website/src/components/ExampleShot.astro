@@ -1,9 +1,8 @@
 ---
 /*
  * One screenshot of an example page, in the site's theme: src/assets/examples/<name>-<theme>.webp,
- * written by `npm run shots` (scripts/shots.mjs). The examples site has no dark theme yet, so
- * there is no <name>-dark.webp and the light shot stands in for both themes; once the dark file
- * exists, the dark theme shows it by itself. A missing light shot fails the build.
+ * written by `npm run shots` (scripts/shots.mjs) in both of the examples site's themes. A page
+ * without a <name>-dark.webp shows its light shot in both; a missing light shot fails the build.
  */
 import { Image } from "astro:assets";
 
