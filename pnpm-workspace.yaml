@@ -7,6 +7,6 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAgeExclude:
-  - "@jsudc/core@0.3.0"
-  - "@jsudc/server@0.3.0"
-  - "@jsudc/react@0.3.1"
+  - "@jsudc/core@0.15.0"
+  - "@jsudc/server@0.15.0"
+  - "@jsudc/react@0.15.0"

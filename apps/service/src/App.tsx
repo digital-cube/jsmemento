@@ -1,4 +1,4 @@
-import { routerBasename, storedLocale, storeLocale } from "@jsmemento/ui-shell";
+import { routerBasename, SITE_LOCALES, storedLocale, storeLocale } from "@jsmemento/ui-shell";
 import type { UdcClient } from "@jsudc/core/client";
 import {
   createRendererRegistry,
@@ -71,6 +71,7 @@ export function ServiceProviders({
         <UdcI18nProvider
           messages={SERVICE_MESSAGES}
           locale={locale}
+          locales={SITE_LOCALES}
           onLocaleChange={onLocaleChange}
         >
           <UdcProvider client={client} renderers={renderers}>

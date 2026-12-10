@@ -252,7 +252,7 @@ shutdown closes with `1001`. Full protocol: [STREAMING.md](STREAMING.md).
 
 ## `POST /memento/udc/<action>` — UDC collections
 
-The list side of memento in the [UDC protocol](https://github.com/digital-cube/jsudc-core),
+The list side of memento in the [UDC protocol](https://github.com/digital-cube/jsudc),
 served by `@jsudc/server`: what `@jsudc/react`'s `UdcDataView` reads. Every action is a
 `POST` with the payload as JSON body, answered with **HTTP 200** and an envelope whose `kind`
 says ok or err (`udc.list.ok` / `udc.list.err`). Key as `Authorization: Bearer` /
@@ -269,7 +269,8 @@ without the scope, is answered in-protocol: `{"kind":"udc.list.err","payload":{"
 Actions: `collections`, `describe`, `list` (filter DSL, sort, offset paging, exact `total`),
 `read`. A collection registered with `auth: "session" | "admin"` (`MementoRegistry`, see
 [Accounts](#session-collections)) takes the session cookie instead of a key. Every collection is read-only — events are immutable, push them with
-`POST /memento/events`; `mutate` and the schema edits answer `unsupported_op`. A sort on a text
+`POST /memento/events`; `mutate`, `mutate_many` and the schema edits answer `unsupported_op`
+(to a key with the `write` scope; one without it is `forbidden` first). A sort on a text
 field compares Unicode code points (`COLLATE "C"` on PostgreSQL, `BINARY` on SQLite), so the
 order is the same on every database whatever its collation: `USER_LOGIN` before `_generic`,
 upper case before lower case.
@@ -300,7 +301,9 @@ curl -s localhost:8000/memento/udc/list -H "Authorization: Bearer mk_…" \
 
 `GET /memento/healthz` (the UDC plugin's own liveness, no key) answers `{"ok":true}`.
 Embedding the plugin: `mementoPlugin`'s `udc` option takes your own `CollectionRegistry`, or
-`false` to serve none. Built with `@jsudc/*` 0.3, like memento's own. At startup
+`false` to serve none. Built with `@jsudc/*` 0.15, like memento's own (a registry with
+`postgres_jsonb` or `postgres_table` collections imports their pieces from
+`@jsudc/server/postgres`, where `@jsudc/server` 0.7 moved them). At startup
 `@jsudc/server` checks every `lookup` field and `row_link` of the registry against the
 collections it serves, and a lookup into a collection that is not served stops the start
 (memento's collections have neither).

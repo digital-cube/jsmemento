@@ -50,6 +50,34 @@ share one version.
 
 ### Changed
 
+- **`@jsudc/*` 0.15.0** (`@jsudc/core` 0.3.0 → 0.15.0, `@jsudc/server` 0.3.0 → 0.15.0,
+  `@jsudc/react` 0.3.1 → 0.15.0, pinned exactly as before; the three share one version line
+  since 0.10). memento's collections, their wire format and the database are unchanged:
+  `@jsudc/server`'s own migrations are the same three files as in 0.3.0, and memento never ran
+  them (it has no `postgres_jsonb` collection). What a host sees:
+  - **Embedding (`mementoPlugin`'s `udc` option, your own `CollectionRegistry`):** your
+    `@jsudc/core` and `@jsudc/server` have to be 0.15 too (their peer range is `^0.15.0`), and
+    since `@jsudc/server` 0.7 everything that needs PostgreSQL (`connect`, `ensureUdcSchema`,
+    `PostgresJsonbSource`, `PostgresTableSource`, `seedCollection`, a `makeSource` that makes
+    the Postgres kinds, …) is imported from `@jsudc/server/postgres`, not from the root entry.
+    memento's own code needed no change there: it imports only `CollectionRegistry`,
+    `createDispatcher`, `udcPlugin`, `YamlMenuSource` and types.
+  - **`mutate_many` needs the `write` scope.** The bulk mutation jsudc added in 0.5 is a write
+    for `POST /memento/udc/mutate_many`, like `mutate`: a `read` key and a signed-in reader of
+    `menu` get `forbidden`, a `write` key `unsupported_op` (every collection is read-only). A
+    test places every action of `@jsudc/core`'s `ACTION_NAMES` as a read or a write, so an
+    action a later jsudc adds fails there instead of being served to a `read` key.
+  - **The header still offers EN and SR.** `@jsudc/react` has German and Italian dictionaries
+    since 0.12 and would offer them; the two sites pass `locales={SITE_LOCALES}`
+    (`@jsmemento/ui-shell`) to `UdcI18nProvider`, and a stored locale the sites do not have
+    opens in English.
+  - **`<html lang>` is the full tag**, `en-US` and `sr-Latn-RS` instead of `en` and `sr`
+    (`@jsudc/react` 0.12: a bare `sr` reads as Cyrillic).
+  - No new dependency: the peers 0.15 adds (`leaflet`, `@dnd-kit/*`, `better-sqlite3`,
+    `@fastify/swagger`, `@fastify/swagger-ui`, `fastify-type-provider-zod`) are optional and
+    belong to renderers and sources memento does not use (map, kanban, `sqlite_table`, the
+    OpenAPI page); the required ones were already satisfied. `pnpm install` reports no peer
+    problem. `pnpm-workspace.yaml`'s `minimumReleaseAgeExclude` names the three new versions.
 - The website's `EXAMPLE_URL` and `SERVICE_URL` default to production,
   `https://examples.memento-service.org` and `https://service.memento-service.org`;
   `deploy/website/stage.sh` keeps passing stage's.

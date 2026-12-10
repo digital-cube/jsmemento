@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { LOCALE_STORAGE_KEY, storage } from "@jsudc/react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../src/App.js";
+import { App, storedLocale } from "../src/App.js";
 import { localized, PLANNED_EXAMPLES } from "../src/examples/planned/planned.js";
 import { EXAMPLES_MESSAGES } from "../src/i18n/messages.js";
 import { defaultSettings, STORAGE_KEY } from "../src/settings.js";
@@ -132,5 +133,24 @@ describe("the sidebar", () => {
       if (BUILT.includes(url)) expect(screen.queryByTestId("planned")).toBeNull();
       else expect((await screen.findByTestId("planned")).dataset.slug).toBe(url.slice(10));
     }
+  });
+});
+
+describe("the header's languages", () => {
+  it("are the site's own, EN and SR, not every locale @jsudc/react has", async () => {
+    history.replaceState(null, "", "/examples/activity");
+    render(<App />);
+    await screen.findByTestId("menu-tree");
+    expect(screen.getByTestId("locale-en")).toBeTruthy();
+    expect(screen.getByTestId("locale-sr")).toBeTruthy();
+    expect(screen.queryByTestId("locale-de")).toBeNull();
+    expect(screen.queryByTestId("locale-it")).toBeNull();
+  });
+
+  it("a stored locale the site does not have opens in English", () => {
+    storage.set(LOCALE_STORAGE_KEY, "de");
+    expect(storedLocale()).toBe("en");
+    storage.set(LOCALE_STORAGE_KEY, "sr");
+    expect(storedLocale()).toBe("sr");
   });
 });

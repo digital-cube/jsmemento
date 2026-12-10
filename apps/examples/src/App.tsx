@@ -1,4 +1,4 @@
-import { routerBasename, storedLocale, storeLocale } from "@jsmemento/ui-shell";
+import { routerBasename, SITE_LOCALES, storedLocale, storeLocale } from "@jsmemento/ui-shell";
 import {
   createRendererRegistry,
   createUdcQueryClient,
@@ -94,7 +94,12 @@ export function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <UdcI18nProvider messages={EXAMPLES_MESSAGES} locale={locale} onLocaleChange={changeLocale}>
+        <UdcI18nProvider
+          messages={EXAMPLES_MESSAGES}
+          locale={locale}
+          locales={SITE_LOCALES}
+          onLocaleChange={changeLocale}
+        >
           <UdcProvider client={client} renderers={renderers}>
             <TooltipProvider>
               <Toaster>

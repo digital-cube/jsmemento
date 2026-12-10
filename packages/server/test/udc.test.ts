@@ -1,4 +1,4 @@
-import type { SchemaDoc } from "@jsudc/core";
+import { ACTION_NAMES, type SchemaDoc } from "@jsudc/core";
 import type { Source } from "@jsudc/server";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -100,6 +100,15 @@ describe("UDC auth", () => {
     expect(immutable.code).toBe("unsupported_op");
   });
 
+  it("needs the write scope for mutate_many, the bulk mutation", async () => {
+    const bulk = { collection: "events", op: "delete", ids: ["x"] };
+    expect(await err("mutate_many", bulk)).toEqual({
+      code: "forbidden",
+      message: 'this API key lacks the "write" scope',
+    });
+    expect((await err("mutate_many", bulk, fx.keys.write)).code).toBe("unsupported_op");
+  });
+
   it("leaves the plugin's health check open", async () => {
     const response = await fx.app.inject({ method: "GET", url: "/memento/healthz" });
     expect(response.json()).toEqual({ ok: true });
@@ -108,6 +117,21 @@ describe("UDC auth", () => {
   it("maps actions to scopes and URLs to actions", () => {
     expect(scopeForAction("list")).toBe("read");
     expect(scopeForAction("schema.add_field")).toBe("write");
+    // Every action of the installed @jsudc/core is placed on purpose: one a jsudc release adds
+    // fails here until it is listed, instead of being served to a `read` key by default.
+    const reads = ["collections", "describe", "list", "read", "source.read"];
+    const writes = [
+      "mutate",
+      "mutate_many",
+      "reindex",
+      "tree.reparent",
+      "schema.add_field",
+      "schema.update_field",
+      "schema.soft_delete_field",
+    ];
+    expect([...ACTION_NAMES].sort()).toEqual([...reads, ...writes].sort());
+    for (const action of reads) expect(scopeForAction(action), action).toBe("read");
+    for (const action of writes) expect(scopeForAction(action), action).toBe("write");
     expect(actionOf("/memento/udc/list?x=1")).toBe("list");
     expect(actionOf("/memento/udc/tree.reparent")).toBe("tree.reparent");
     expect(actionOf("/memento/healthz")).toBeNull();

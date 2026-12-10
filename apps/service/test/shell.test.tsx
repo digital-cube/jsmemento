@@ -61,6 +61,15 @@ describe("the session", () => {
     expect(screen.getByTestId("header-login")).toBeTruthy();
   });
 
+  it("the header offers the site's own languages, not every locale @jsudc/react has", async () => {
+    renderAt(<ServiceRoutes />, fakeServer({ me: null }), "/");
+    await screen.findByTestId("home");
+    expect(screen.getByTestId("locale-en")).toBeTruthy();
+    expect(screen.getByTestId("locale-sr")).toBeTruthy();
+    expect(screen.queryByTestId("locale-de")).toBeNull();
+    expect(screen.queryByTestId("locale-it")).toBeNull();
+  });
+
   it("home: logged out the three sentences, signed in the keys", async () => {
     renderAt(<ServiceRoutes />, fakeServer({ me: null }), "/");
     expect(await screen.findByTestId("home")).toBeTruthy();

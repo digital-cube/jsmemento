@@ -39,9 +39,13 @@ function collectionOf(body: unknown): string | null {
   return typeof name === "string" ? name : null;
 }
 
-/** Actions that change data or schema need `write`; everything else reads. */
+/**
+ * Actions that change data or schema need `write`; everything else reads. Every action of
+ * `@jsudc/core`'s `ACTION_NAMES` is placed by test/udc.test.ts: a new one fails there.
+ */
 const WRITE_ACTIONS = new Set([
   "mutate",
+  "mutate_many",
   "reindex",
   "tree.reparent",
   "schema.add_field",
