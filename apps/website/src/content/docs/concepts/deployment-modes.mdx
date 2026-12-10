@@ -48,8 +48,8 @@ client on the other end.
 
 ## Standalone
 
-One Docker image, `ghcr.io/digital-cube/jsmemento`, multi-arch (amd64, arm64), Node 24, running as
-the unprivileged `node` user. Its entrypoint applies pending migrations, loads the lookups and
+One Docker image, `ghcr.io/digital-cube/jsmemento`, multi-arch (amd64, arm64), Node 26 (Node 24
+up to 1.1.0), running as the unprivileged `node` user. Its entrypoint applies pending migrations, loads the lookups and
 listens on port 3000; `SIGTERM` closes the WebSocket clients, Redis if there is one and the
 database, then exits.
 The image also carries:

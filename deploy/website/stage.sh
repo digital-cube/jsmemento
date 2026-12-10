@@ -31,7 +31,7 @@ HOST=stage.memento-service.org
 SITE_URL="https://$HOST"
 EXAMPLE_URL="${EXAMPLE_URL:-https://examples.stage.memento-service.org}"
 SERVICE_URL="${SERVICE_URL:-https://service.stage.memento-service.org}"
-NODE_BIN="${NODE_BIN:-/home/digital/.nvm/versions/node/v24.19.0/bin}"
+NODE_BIN="${NODE_BIN:-/home/digital/.nvm/versions/node/v26.15.0/bin}"
 APP=apps/website
 VHOST_REL="deploy/website/nginx/$HOST.conf"
 VHOST_SRC="$SRC/$VHOST_REL"
@@ -58,7 +58,7 @@ then checks / (200) and a missing page (404) through nginx on 127.0.0.1, and / t
 Build variables (src/site.mjs): SITE_URL is $SITE_URL; EXAMPLE_URL (default
 https://examples.stage.memento-service.org) and SERVICE_URL (default
 https://service.stage.memento-service.org) may be overridden from the environment.
-NODE_BIN (default the nvm Node 24) is where node and corepack come from.
+NODE_BIN (default the nvm Node 26) is where node and corepack come from.
 REPO_URL (default the GitHub repository) is what src/ fetches; a local path
 (REPO_URL=/home/digital/work/jsmemento) deploys commits that are not pushed yet. The next run
 without it fetches from GitHub again.
@@ -91,8 +91,8 @@ done
 main() {
   export PATH="$NODE_BIN:$PATH"
   export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-  [[ -x "$NODE_BIN/node" ]] || { echo "stage.sh: no node at $NODE_BIN (nvm install 24)" >&2; exit 1; }
-  [[ -x "$NODE_BIN/corepack" ]] || { echo "stage.sh: no corepack at $NODE_BIN" >&2; exit 1; }
+  [[ -x "$NODE_BIN/node" ]] || { echo "stage.sh: no node at $NODE_BIN (nvm install 26)" >&2; exit 1; }
+  [[ -x "$NODE_BIN/corepack" ]] || { echo "stage.sh: no corepack at $NODE_BIN (Node 25+ ships without it: npm install -g corepack)" >&2; exit 1; }
 
   mkdir -p "$RELEASES"
   exec 9>"$ROOT/.deploy.lock"

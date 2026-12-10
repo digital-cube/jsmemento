@@ -50,6 +50,16 @@ share one version.
 
 ### Changed
 
+- **Built, tested and run on Node 26 LTS** instead of Node 24: the Docker image
+  (`ARG NODE_VERSION=26`, base `node:26-bookworm-slim`), CI and the release workflow, and the
+  native deploys (`deploy/examples/prod.sh` and `deploy/website/prod.sh` link the newest
+  `~/.nvm/versions/node/v26.*` and run `nvm install 26` when there is none, at the next deploy;
+  `deploy/website/stage.sh` defaults to the nvm Node 26). `@types/node` is `^26`. Node 25 and
+  later ship **without corepack**, so the image's build stage installs it from npm
+  (`ARG COREPACK_VERSION`), and the two `prod.sh` do the same for the nvm Node they pick when it
+  has none. **What a package needs is unchanged**: `engines.node` stays `>=24` for
+  `@jsmemento/server`, `@jsmemento/cli` and `@jsmemento/lookups`, and the client programs in
+  `clients/` still promise Node 22 or newer.
 - **`@jsudc/*` 0.15.0** (`@jsudc/core` 0.3.0 → 0.15.0, `@jsudc/server` 0.3.0 → 0.15.0,
   `@jsudc/react` 0.3.1 → 0.15.0, pinned exactly as before; the three share one version line
   since 0.10). memento's collections, their wire format and the database are unchanged:

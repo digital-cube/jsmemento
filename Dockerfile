@@ -4,12 +4,16 @@
 #   docker run -p 3000:3000 -e DATABASE_URL=… -e REDIS_URL=… jsmemento
 # See docs/DEPLOYMENT.md.
 
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
+# Node 25 and later ship without corepack, so the build stage installs it from npm.
+ARG COREPACK_VERSION=0.37.0
 
 # --- build: install the workspace, compile, and bundle the server's production tree ------
 FROM node:${NODE_VERSION}-bookworm-slim AS build
+ARG COREPACK_VERSION
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-RUN corepack enable
+# corepack gives the pnpm that package.json's packageManager pins.
+RUN npm install -g "corepack@${COREPACK_VERSION}" && corepack enable
 WORKDIR /src
 COPY . .
 RUN pnpm install --frozen-lockfile

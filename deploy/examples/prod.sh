@@ -94,7 +94,7 @@ https://$SERVICE_HOST ($REPO_URL) into $ROOT:
   bin/memento     the memento CLI of src/ with .env loaded (users, keys, retention, --version)
   data/candidates MEMENTO_CANDIDATES_DIR
   backups/        memento-<date>.dump, daily (memento-prod-backup.timer, ops/$BACKUP_REL)
-  node -> ~/.nvm/…/bin   the Node the build and the units run (newest installed v24)
+  node -> ~/.nvm/…/bin   the Node the build and the units run (newest installed v26)
   corepack/       corepack's pnpm shim, first on PATH (the pnpm package.json pins)
 Units (systemctl --user, linked from ops/$UNIT_REL): ${SERVERS[0]} (127.0.0.1:$EXAMPLES_PORT),
 ${SERVERS[1]} (127.0.0.1:$SERVICE_PORT), ${PUSHERS[*]}, ${TIMERS[*]}.
@@ -118,7 +118,7 @@ Then: /memento/api/health 200 on both ports, through nginx on 127.0.0.1 with eac
                          are kept, nothing is printed), then exit; restart with a plain run
   -h, --help             this text
 
-NODE_BIN (default: the newest ~/.nvm/versions/node/v24.*/bin, linked as node/) is where node
+NODE_BIN (default: the newest ~/.nvm/versions/node/v26.*/bin, linked as node/) is where node
 and corepack come from. REPO_URL (default the GitHub repository) is what src/ fetches; a local
 path deploys commits that are not pushed yet.
 A deploy that rebuilds builds in src/ while the old processes still run, then restarts them:
@@ -196,7 +196,7 @@ main() {
   pick_node
   export PATH="$NODE_LINK:$PATH"
   export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-  [[ -x "$NODE_LINK/corepack" ]] || die 1 "no corepack in $(readlink "$NODE_LINK")"
+  [[ -x "$NODE_LINK/corepack" ]] || die 1 "no corepack in $(readlink "$NODE_LINK") (Node 25+ ships without it: npm install -g corepack)"
   # The nvm bin dir may have a global pnpm of its own; turbo runs `pnpm run build` in every
   # package, which must be the pinned packageManager, so corepack's shim goes first.
   mkdir -p "$SHIMS"
@@ -332,22 +332,28 @@ main() {
   echo "prod.sh: https://$EXAMPLES_HOST and https://$SERVICE_HOST serve $REF ($sha)"
 }
 
-newest_node24() {
-  find "$HOME/.nvm/versions/node" -mindepth 1 -maxdepth 1 -type d -name 'v24.*' 2>/dev/null |
+newest_node26() {
+  find "$HOME/.nvm/versions/node" -mindepth 1 -maxdepth 1 -type d -name 'v26.*' 2>/dev/null |
     sort -V | tail -n 1 | sed 's:$:/bin:'
 }
 
-# node/ -> NODE_BIN when it is set, else the newest installed Node 24 (nvm install 24 if none).
+# node/ -> NODE_BIN when it is set, else the newest installed Node 26 (nvm install 26 if none).
+# Node 25 and later ship without corepack: the nvm Node picked here gets it from npm when it has
+# none. A NODE_BIN without corepack is refused by main.
 pick_node() {
   local bin="${NODE_BIN:-}"
   if [[ -z "$bin" ]]; then
-    bin="$(newest_node24)"
+    bin="$(newest_node26)"
     if [[ -z "$bin" || ! -x "$bin/node" ]]; then
-      [[ -s "$HOME/.nvm/nvm.sh" ]] || die 1 "no Node 24 under ~/.nvm and no nvm to install one"
-      echo "    no Node 24 under ~/.nvm — nvm install 24"
+      [[ -s "$HOME/.nvm/nvm.sh" ]] || die 1 "no Node 26 under ~/.nvm and no nvm to install one"
+      echo "    no Node 26 under ~/.nvm — nvm install 26"
       # shellcheck source=/dev/null
-      (. "$HOME/.nvm/nvm.sh" && timeout 600 nvm install 24 >/dev/null)
-      bin="$(newest_node24)"
+      (. "$HOME/.nvm/nvm.sh" && timeout 600 nvm install 26 >/dev/null)
+      bin="$(newest_node26)"
+    fi
+    if [[ -n "$bin" && -x "$bin/node" && ! -x "$bin/corepack" ]]; then
+      echo "    no corepack in $bin — npm install -g corepack"
+      (PATH="$bin:$PATH" timeout 300 npm install -g corepack >/dev/null)
     fi
   fi
   [[ -n "$bin" && -x "$bin/node" ]] || die 1 "no node at ${bin:-<none>}"

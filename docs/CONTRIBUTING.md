@@ -2,8 +2,10 @@
 
 ## Dev setup
 
-Requires **Node 24+**, **pnpm** (the version in `package.json` → `packageManager`; `corepack
-enable` picks it up) and Docker or Podman for PostgreSQL + Redis — or, to run the server and
+Requires **Node 24+** (CI, the Docker image and the deploy scripts run **Node 26 LTS**: use it
+to see what CI sees), **pnpm** (the version in `package.json` → `packageManager`; `corepack
+enable` picks it up — Node 25 and later ship without corepack: `npm install -g corepack`
+first) and Docker or Podman for PostgreSQL + Redis — or, to run the server and
 the SQLite half of the tests, nothing else: no database service and no Redis
 ([SQLITE.md](SQLITE.md); `MEMENTO_TEST_DIALECT=sqlite`, [below](#running-checks)).
 

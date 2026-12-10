@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
-    "@types/node": "^24",
+    "@types/node": "^26",
     "@vitest/coverage-v8": "^5.0.5",
     "tsx": "^4.23.15",
     "turbo": "^2.11.10",

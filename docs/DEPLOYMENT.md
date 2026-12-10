@@ -161,7 +161,8 @@ docker run -d -p 3000:3000 \
   ghcr.io/digital-cube/jsmemento:1.1.0
 ```
 
-- Base `node:24-bookworm-slim` (Node 24 LTS); runs as the unprivileged `node` user.
+- Base `node:26-bookworm-slim` (Node 26 LTS; the images up to 1.1.0: Node 24); runs as the
+  unprivileged `node` user.
 - Working directory `/app`, entrypoint `node dist/server.js`: applies pending Drizzle
   migrations (PostgreSQL: under an advisory lock, one process at a time), loads lookups, listens. `SIGTERM` closes WebSocket clients (`1001`), Redis and
   the pool, then exits 0.
@@ -390,7 +391,7 @@ REPO_URL=/home/digital/work/jsmemento deploy/website/stage.sh --branch main   # 
 It clones or fetches the repository into `/home/digital/sites/stage.memento-service.org/src`,
 checks out `origin/<branch>`, installs `@jsmemento/website` and its dependencies only
 (`pnpm install --frozen-lockfile --filter @jsmemento/website...`, pnpm from `packageManager`
-through corepack, Node 24 from nvm), builds with the stage variables, copies
+through corepack, Node 26 from nvm), builds with the stage variables, copies
 `apps/website/dist` to `releases/<short sha>/`, repoints `current` atomically, keeps three
 releases, and fails unless `/` answers 200 and a missing page the site's 404 through nginx on
 127.0.0.1, and `/` answers this build through the edge. The same commit with the same variables
@@ -440,7 +441,7 @@ Under `/home/digital/sites/memento-service.org/`, one clone of the repository in
 | `ops/` | a `git worktree` at `origin/main` (`--deploy-branch`): `prod.sh` and the vhost, which are newer than the tag they deploy (`v1.1.0` has no `deploy/website/prod.sh`) |
 | `releases/<short sha>/` | `apps/website/dist` of one build, with `.release` (commit, tag, the three URLs); three kept |
 | `current` | → `releases/<short sha>`, swapped with one `rename(2)`; nginx's root |
-| `node`, `corepack/` | the newest nvm Node 24; corepack's pnpm shim, **first on `PATH`** (the VM's nvm has a global pnpm of another version, and the build's `pnpm run gen` must be the pinned one) |
+| `node`, `corepack/` | the newest nvm Node 26 (it ships without corepack: `prod.sh` adds it with `npm install -g corepack` when it is missing); corepack's pnpm shim, **first on `PATH`** (the VM's nvm has a global pnpm of another version, and the build's `pnpm run gen` must be the pinned one) |
 
 Each run fetches with the tags (the footer's release date and the default ref come from them),
 installs `@jsmemento/website` and its dependencies only, builds with
@@ -525,7 +526,7 @@ Everything lives under `/home/digital/sites/examples.memento-service.org/`:
 | `ops/` | a `git worktree` of `src/` at `origin/main`: `deploy/examples/` — `prod.sh`, `systemd/`, `nginx/`. The units in `~/.config/systemd/user/` and the vhosts in `/etc/nginx/sites-available/` are symlinks into it |
 | `.env` | mode 600, the **secrets** and what every process shares: `DATABASE_URL` (role and database `memento`, generated password), `REDIS_URL`, `REDIS_CHANNEL_PREFIX`, `MEMENTO_SERVICE_URL`, the Brevo key and `MEMENTO_MAIL_FROM`, the quotas, the demo key and the pushers' keys. Per-process variables (`PORT`, `MEMENTO_UI_DIR`, `MEMENTO_MENU_PATH`, `MEMENTO_ACCOUNTS`, `MEMENTO_TRUST_PROXY`) are in the units and must not be in `.env`. Not shell syntax: do not `source` it |
 | `bin/memento` | the CLI of `src/` with `.env` loaded |
-| `node` | → the newest `~/.nvm/versions/node/v24.*/bin` |
+| `node` | → the newest `~/.nvm/versions/node/v26.*/bin` |
 | `data/candidates/` | `MEMENTO_CANDIDATES_DIR` |
 | `backups/` | mode 700: `memento-<YYYY-MM-DD>.dump` (mode 600), the daily dumps of the database |
 

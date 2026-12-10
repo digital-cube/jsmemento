@@ -57,11 +57,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # The server and the CLI (Node 24, like the main CI).
+      # The server and the CLI (Node 26, like the main CI).
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build the server and the CLI

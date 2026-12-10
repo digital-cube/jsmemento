@@ -56,9 +56,10 @@ embedding, accounts and the service site, backups and the limits:
 
 ## Quick start (development)
 
-Requires Node 24+ and pnpm, and a database: PostgreSQL + Redis in containers (the default,
-what the test suites use), or a SQLite file and no service at all
-([docs/SQLITE.md](docs/SQLITE.md)). Details, tests and the release process:
+Requires Node 24+ (CI, the Docker image and the deploys run Node 26 LTS) and pnpm, and a
+database: PostgreSQL + Redis in containers (the default, what the test suites use), or a SQLite
+file and no service at all ([docs/SQLITE.md](docs/SQLITE.md)). Details, tests and the release
+process:
 [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
 ```bash

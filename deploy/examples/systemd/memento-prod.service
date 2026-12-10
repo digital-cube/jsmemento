@@ -14,7 +14,7 @@
 # process shares (DATABASE_URL, REDIS_URL, REDIS_CHANNEL_PREFIX, HOST, the Brevo key, the quotas,
 # MEMENTO_SERVICE_URL for the quota mails). What differs per process is set HERE, and .env must
 # not name it (EnvironmentFile= wins over Environment=; prod.sh refuses such a .env).
-# Node: no shell profile, so no `nvm use`: /home/digital/sites/examples.memento-service.org/node links the newest nvm v24 bin dir.
+# Node: no shell profile, so no `nvm use`: /home/digital/sites/examples.memento-service.org/node links the newest nvm v26 bin dir.
 #
 # Installed by prod.sh as a symlink ~/.config/systemd/user/memento-prod.service -> this file.
 # Starts at boot via linger + WantedBy=default.target; PostgreSQL and Redis are system units a
