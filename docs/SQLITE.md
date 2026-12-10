@@ -62,7 +62,7 @@ git clone https://github.com/digital-cube/jsmemento.git && cd jsmemento
 pnpm install && pnpm --filter "@jsmemento/cli..." build
 for p in core lookups server cli; do (cd packages/$p && pnpm pack --pack-destination ../../../memento-tarballs); done
 cd ../my-memento
-npm install ../memento-tarballs/jsmemento-{core,lookups,server,cli}-1.1.0.tgz
+npm install ../memento-tarballs/jsmemento-{core,lookups,server,cli}-1.2.0.tgz
 ```
 
 ### The database URL

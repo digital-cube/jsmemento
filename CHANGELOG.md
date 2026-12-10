@@ -7,6 +7,23 @@ share one version.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
+**`@jsudc/*` 0.15 and Node 26 LTS**, with what was built since 1.1.0: a dark theme for the
+examples site and the service site, both sites from one process (for SQLite), and the
+production deployments of the three sites with a daily backup of the database.
+
+**Upgrading from 1.1.0 needs no migration**: the database schema is the same on PostgreSQL and
+on SQLite, and so are the collections and their wire format. The image runs Node 26 instead of
+Node 24; the packages still ask for Node 24 or newer. Code that embeds `@jsmemento/server`
+with its own `CollectionRegistry` has to move its `@jsudc/core` and `@jsudc/server` to 0.15,
+as *Changed* lists, and `POST /keys` now refuses a user whose address is not verified
+(*Fixed*).
+
+The tag `v1.2.0` publishes the image `ghcr.io/digital-cube/jsmemento` as `:1.2.0`, `:1.2`,
+`:1` and `:latest` (`:1.1.0` and `:1.1` stay the previous release), and `@jsmemento/core`,
+`server`, `cli`, `react` and `lookups` 1.2.0 on npm.
+
 ### Added
 
 - **A dark theme for the examples site and the service site**: a light / dark switch in the
@@ -99,9 +116,15 @@ share one version.
   went out without one, and the job now passes `--provenance`. A new last step checks the
   registry for every package at the release's version, because 1.1.0's job was green while npm
   had only staged the packages.
+- **`deploy/examples/prod.sh` deploys `v1.2.0` by default** (`DEFAULT_REF`, moved with the
+  release's version bump); `--ref v1.1.0` is the rollback.
 
 ### Fixed
 
+- **`POST /keys` answers `403 forbidden` while the signed-in user's address is unverified**
+  ("verify your address first"; no key, no event). Only the service site's Keys page hid
+  "New API key" until then, and the route made a working key for any registered session. Keys
+  that such users already hold stay valid ([API.md](docs/API.md)).
 - **The client programs and the website's quick start name production, not stage**: the eight
   programs of `clients/` default `MEMENTO_URL` to `https://service.memento-service.org/memento`
   and send you to its `/keys`. The server answers the service site's `/clients/<lang>.zip` with
@@ -505,5 +528,6 @@ real-time WebSocket streaming, chats, Handlebars rendering, a CLI and React comp
 - **Phase 1 — core API & multitenancy**: pnpm/Turbo monorepo, Zod protocol, Drizzle schema
   with immutable events, API keys with scopes, events / query / entity history / describe.
 
-[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.2.0
 [1.1.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.1.0
