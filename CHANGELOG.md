@@ -7,16 +7,16 @@ share one version.
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-12-10
+## [1.2.0] - 2026-12-12
 
-**`@jsudc/*` 0.15 and Node 26 LTS**, with what was built since 1.1.0: a dark theme for the
+**`@jsudc/*` 0.16 and Node 26 LTS**, with what was built since 1.1.0: a dark theme for the
 examples site and the service site, both sites from one process (for SQLite), and the
 production deployments of the three sites with a daily backup of the database.
 
 **Upgrading from 1.1.0 needs no migration**: the database schema is the same on PostgreSQL and
 on SQLite, and so are the collections and their wire format. The image runs Node 26 instead of
 Node 24; the packages still ask for Node 24 or newer. Code that embeds `@jsmemento/server`
-with its own `CollectionRegistry` has to move its `@jsudc/core` and `@jsudc/server` to 0.15,
+with its own `CollectionRegistry` has to move its `@jsudc/core` and `@jsudc/server` to 0.16,
 as *Changed* lists, and `POST /keys` now refuses a user whose address is not verified
 (*Fixed*).
 
@@ -77,13 +77,13 @@ The tag `v1.2.0` publishes the image `ghcr.io/digital-cube/jsmemento` as `:1.2.0
   has none. **What a package needs is unchanged**: `engines.node` stays `>=24` for
   `@jsmemento/server`, `@jsmemento/cli` and `@jsmemento/lookups`, and the client programs in
   `clients/` still promise Node 22 or newer.
-- **`@jsudc/*` 0.15.0** (`@jsudc/core` 0.3.0 → 0.15.0, `@jsudc/server` 0.3.0 → 0.15.0,
-  `@jsudc/react` 0.3.1 → 0.15.0, pinned exactly as before; the three share one version line
+- **`@jsudc/*` 0.16.0** (`@jsudc/core` 0.3.0 → 0.16.0, `@jsudc/server` 0.3.0 → 0.16.0,
+  `@jsudc/react` 0.3.1 → 0.16.0, pinned exactly as before; the three share one version line
   since 0.10). memento's collections, their wire format and the database are unchanged:
   `@jsudc/server`'s own migrations are the same three files as in 0.3.0, and memento never ran
   them (it has no `postgres_jsonb` collection). What a host sees:
   - **Embedding (`mementoPlugin`'s `udc` option, your own `CollectionRegistry`):** your
-    `@jsudc/core` and `@jsudc/server` have to be 0.15 too (their peer range is `^0.15.0`), and
+    `@jsudc/core` and `@jsudc/server` have to be 0.16 too (their peer range is `^0.16.0`), and
     since `@jsudc/server` 0.7 everything that needs PostgreSQL (`connect`, `ensureUdcSchema`,
     `PostgresJsonbSource`, `PostgresTableSource`, `seedCollection`, a `makeSource` that makes
     the Postgres kinds, …) is imported from `@jsudc/server/postgres`, not from the root entry.
@@ -100,7 +100,34 @@ The tag `v1.2.0` publishes the image `ghcr.io/digital-cube/jsmemento` as `:1.2.0
     opens in English.
   - **`<html lang>` is the full tag**, `en-US` and `sr-Latn-RS` instead of `en` and `sr`
     (`@jsudc/react` 0.12: a bare `sr` reads as Cyrillic).
-  - No new dependency: the peers 0.15 adds (`leaflet`, `@dnd-kit/*`, `better-sqlite3`,
+  - **Every column of a jsudc table has a resize handle** (0.16): 8 px on the right edge of
+    the header (`data-testid="col-resize-<field>"`, `role="separator"`, "Resize column …"),
+    invisible until hovered or focused. Drag it, or focus it and press Left / Right / Home /
+    End; a double click or Enter drops the dragged width. The width is kept in the browser per
+    collection (localStorage `udc:table:widths:<collection>`), and the handle is one more tab
+    stop per header. On the examples site: the `/udc/<collection>` pages, the CPU monitor and
+    the Activity chart's Table tab; on the service site: the Table tab of a key's Activity and
+    Usage. The service site's own tables (keys, users) have none. Neither site switches it off
+    (`column_resize: false` in a view, `columnResize={false}` on `UdcDataView`, would).
+  - **The table header reads CSS tokens** (`--udc-table-header-height`, `-bg`, `-weight`,
+    `-line`, `-shadow`, `--udc-table-cell-px`, …), each with the old value as its fallback: the
+    same pixels in both themes (36 px, weight 500, `--muted`, a 1 px line). The class names
+    changed: header cells no longer carry `udc:h-9`, `udc:bg-muted`, `udc:font-medium`,
+    `udc:border-b`, header labels and body cells no longer `udc:px-3`. A stylesheet or a test
+    of yours that selects them has to follow; memento's select none.
+  - **A date in the filter builder is jsudc's `DatePicker`**, not the browser's
+    `<input type="date">` (`fb-value-N` is a button that opens a calendar; `between` is one
+    `DateRangePicker`, there is no `fb-value2-N` for a date). It shows the UI locale's medium
+    date (`Dec 10, 2026`) instead of the browser's own format and writes the same ISO value.
+  - **Kanban tags and the `planner` renderer** (available, not used here): a kanban card whose
+    `tags_field` is a scalar draws it as one tag, a lookup `tags_field` draws labels instead
+    of keys, and `planner` is a renderer name (`@jsudc/react/planner`, `view.planner_options`;
+    `RENDERERS` of `@jsudc/react/all` holds eight). memento's collections list `table` and
+    `chart` only, and the two sites register those two. If you parse view blocks of your own
+    with `@jsudc/core`, a parsed `kanban_options` now carries `card.tags_color`,
+    `buckets.count_style`, `buckets.name_overflow` and `lanes.count_label`, and a parsed
+    `planner_options` carries `unplaced`.
+  - No new dependency: the peers 0.16 adds (`leaflet`, `@dnd-kit/*`, `better-sqlite3`,
     `@fastify/swagger`, `@fastify/swagger-ui`, `fastify-type-provider-zod`) are optional and
     belong to renderers and sources memento does not use (map, kanban, `sqlite_table`, the
     OpenAPI page); the required ones were already satisfied. `pnpm install` reports no peer
