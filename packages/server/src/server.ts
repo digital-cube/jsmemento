@@ -10,7 +10,11 @@ import { type EventPublisher, RedisPublisher } from "./publisher.js";
 import { type EventFeed, LocalBus, RedisFeed } from "./stream/feed.js";
 
 const config = loadConfig();
-const database = connect(config.databaseUrl);
+// A PostgreSQL connection lost under the pool costs that connection, not the process. `app`
+// does not exist while the migrations run and the app is built: until then, stderr.
+let databaseError = (error: Error): void =>
+  console.error(`memento: postgres connection error: ${error.message}`);
+const database = connect(config.databaseUrl, { onError: (error) => databaseError(error) });
 await runMigrations(database.db);
 const lookupWarnings: string[] = [];
 let lookups: Lookups;
@@ -137,6 +141,7 @@ const app = await buildApp({
   await database.close();
   process.exit(1);
 });
+databaseError = (error) => app.log.warn({ err: error }, "postgres connection error");
 // The file or host and database, never the rest of the URL (it may carry a password).
 app.log.info({ database: describeDatabase(config.databaseUrl) }, "database migrated and open");
 app.log.info(

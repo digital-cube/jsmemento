@@ -31,6 +31,17 @@ share one version.
   `~/.nvm` is only read. A Node 26 already under `~/.nvm` is still the one picked. An nvm with
   no `versions/` directory yet no longer ends the script without a word. Tested for real in a
   throwaway `HOME` (`pnpm test:deploy`, needs the network; not part of CI).
+- **A PostgreSQL connection lost under the pool no longer takes the process down.** PostgreSQL
+  restarting, a failover, a backend terminated by an administrator (`57P01`) or a network drop
+  reaches node-postgres as an `error` event, and the pool `connect()` opens had no listener for
+  it: the server, and every long-running `memento` command, died of an uncaught exception
+  over one connection — an idle one, or one held by a transaction or by the migration lock
+  (the pool takes its own listener off a client it hands out). Both have a listener now. The
+  pool drops the connection, the request that was using it answers `500`, and the next query
+  opens a new one; nothing is retried. `connect(url, { onError })` (`ConnectOptions`, exported
+  by `@jsmemento/server`) hears of each lost connection once: the server logs it as a warning
+  (`postgres connection error`), the CLI and code that passes no `onError` stay silent. SQLite
+  has no connection to lose.
 
 ## [1.2.0] - 2026-12-12
 

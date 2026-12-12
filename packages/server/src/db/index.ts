@@ -37,9 +37,23 @@ export interface DatabaseHandle {
  */
 export let dialect: Dialect = postgresDialect;
 
+/** What `connect` takes besides the URL. */
+export interface ConnectOptions {
+  /** PostgreSQL: the most connections the pool opens (default 10). */
+  max?: number;
+  /**
+   * PostgreSQL: called for a connection the pool lost (the server restarted, a backend was
+   * terminated, the network dropped), at most once per connection. The pool drops it and
+   * opens another when it needs one; this is for the log. A connection that dies in the
+   * middle of a query may reach only that query, as its rejection. Without `onError` the
+   * loss is silent. It must not throw.
+   */
+  onError?: (error: Error) => void;
+}
+
 interface Opener {
   dialect: Dialect;
-  open: (url: string, options: { max?: number }) => DatabaseHandle;
+  open: (url: string, options: ConnectOptions) => DatabaseHandle;
 }
 const POSTGRES: Opener = { dialect: postgresDialect, open: openPostgres };
 const SQLITE: Opener = { dialect: sqliteDialect, open: (url) => openSqlite(url) };
@@ -86,13 +100,14 @@ export function describeDatabase(url: string): string {
 /**
  * Opens the database `url` names; the scheme picks it: `postgres://` / `postgresql://` (a
  * pooled connection, `max` connections) or `file:<path>` / `file:///abs/path` / `:memory:`
- * (SQLite: one writer and one reader connection, `max` does not apply). Call `close()` on
- * shutdown.
+ * (SQLite: one writer and one reader connection, the options do not apply). Call `close()` on
+ * shutdown. A PostgreSQL connection lost under the pool never throws into the process:
+ * `options.onError` hears of it.
  *
  * @throws Error naming only the scheme for a URL of any other scheme, and for a second
  *   dialect while handles of the first are open.
  */
-export function connect(url: string, options: { max?: number } = {}): DatabaseHandle {
+export function connect(url: string, options: ConnectOptions = {}): DatabaseHandle {
   const opener = openerOf(url);
   if (opener.dialect !== dialect) {
     if (open > 0) {

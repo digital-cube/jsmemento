@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { PgDialect } from "drizzle-orm/pg-core";
 import pg from "pg";
 import { type Dialect, errorCode } from "./dialect.js";
-import type { Database, DatabaseHandle } from "./index.js";
+import type { ConnectOptions, Database, DatabaseHandle } from "./index.js";
 import * as schema from "./schema-postgres.js";
 
 /** SQLSTATE of a unique violation. */
@@ -88,9 +88,27 @@ export const postgresDialect: Dialect = {
   },
 };
 
-/** Opens a node-postgres pool on `url`. */
-export function openPostgres(url: string, options: { max?: number }): DatabaseHandle {
+/**
+ * Opens a node-postgres pool on `url`.
+ *
+ * A connection that breaks (PostgreSQL restarting, a failover, a backend terminated by an
+ * administrator, a network drop) is an `error` event: on the pool while the client is idle, on
+ * the client itself while a transaction or the migration lock holds it — the pool takes its
+ * own listener off a client it hands out. An `error` event with no listener is an uncaught
+ * exception, so both get one here: the pool drops the client, whoever was querying it gets a
+ * rejection, the next query opens a new connection, and `options.onError` hears of it once per
+ * lost connection (a client reports its end as a second error).
+ */
+export function openPostgres(url: string, options: ConnectOptions): DatabaseHandle {
   const pool = new pg.Pool({ connectionString: url, max: options.max ?? 10 });
+  const reported = new WeakSet<pg.PoolClient>();
+  const report = (error: Error, client: pg.PoolClient): void => {
+    if (reported.has(client)) return;
+    reported.add(client);
+    options.onError?.(error);
+  };
+  pool.on("error", report);
+  pool.on("connect", (client) => client.on("error", (error) => report(error, client)));
   const db: Database = drizzle(pool, { schema });
   return { db, dialect: postgresDialect, close: () => pool.end() };
 }

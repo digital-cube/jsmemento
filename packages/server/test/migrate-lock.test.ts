@@ -38,23 +38,6 @@ async function count(handle: DatabaseHandle, query: SQL): Promise<number | undef
   return result.rows[0]?.n;
 }
 
-/**
- * Resolves once no backend is connected to the database `name` (at most ~5 s). `pool.end()`
- * resolves when the pool has ASKED its clients to end, not when PostgreSQL has let them go; a
- * `drop database … with (force)` that still finds one terminates it (57P01), and the ended pool
- * reports that as an unhandled error — which failed the run in CI with every test green.
- */
-async function disconnected(name: string): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const backends = await count(
-      admin,
-      sql`select count(*)::int as n from pg_stat_activity where datname = ${name}`,
-    );
-    if (!backends) return;
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-}
-
 /** `TEST_DATABASE_URL` with its database replaced by `name`. */
 function urlOf(name: string): string {
   const url = new URL(loadConfig().testDatabaseUrl);
@@ -87,8 +70,10 @@ describe("PostgreSQL migrations", () => {
             ),
           ).toBe(0);
         } finally {
+          // `close()` resolves when the pool has ASKED its clients to end; a backend that is
+          // still there is terminated by the drop (57P01), which its pool takes as one more
+          // lost connection (test/postgres-pool.test.ts) — nothing to wait for here.
           await Promise.all(handles.map((h) => h.close()));
-          await disconnected(name);
           await admin.db.execute(sql.raw(`drop database if exists "${name}" with (force)`));
         }
       }

@@ -30,6 +30,7 @@ export {
 export { currentTenant, requireTenant, runWithTenant, type TenantContext } from "./context.js";
 export { compileFilter, escapeLike } from "./db/filter.js";
 export {
+  type ConnectOptions,
   connect,
   type Database,
   type DatabaseHandle,
