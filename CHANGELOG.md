@@ -7,6 +7,20 @@ share one version.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The release workflow no longer fails a release that was published.** The `npm` job's last
+  step gave each package its own 60 seconds, one after another; 1.2.0's five packages were
+  staged by npm and approved by hand while it ran, two of them seconds after their turn had
+  passed, and the job ended red with everything installable. The check is now
+  `tools/release/npm-check.mjs`: it asks the registry document and the tarball of every public
+  package, all of them every 10 seconds, for at most 10 minutes in total, and still fails the
+  job for a version that is staged or missing when that time is up.
+- **The "trusted publishing did not work" warning names the packages and the reason.**
+  `tools/release/oidc-skips.mjs` reads pnpm's `Skipped OIDC` lines from the publish step, also
+  when the publish failed, and raises one warning per reason with the packages it is about.
+  Both scripts are tested offline (`pnpm test:tools`, part of CI).
+
 ## [1.2.0] - 2026-12-12
 
 **`@jsudc/*` 0.16 and Node 26 LTS**, with what was built since 1.1.0: a dark theme for the

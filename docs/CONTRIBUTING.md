@@ -191,15 +191,28 @@ Publisher** → GitHub Actions):
   until a maintainer approves it with 2FA (npmjs.com → *Staged packages*).
 
 A **new** configuration expires if it hasn't published successfully within 2 days, so create it
-shortly before the tag. Once it has published, it stays.
+shortly before the tag. Once it has published, it stays. An expired one can't be edited: delete
+it and create it again.
 
 The job is re-runnable. `pnpm -r publish` skips every package whose version is already on the
-registry, and the job's last step fails, naming the package, when a version is not
-installable. A staged version is the usual cause: approve it, then re-run the job. A
-`Skipped OIDC` warning in the publish step means a trusted publisher's fields don't match the
-workflow. Fix them on npmjs.com and re-run.
+registry. Its two checks are scripts in `tools/release/`, tested offline by `pnpm test:tools`:
+
+- **`oidc-skips.mjs`** reads the publish step's output. For every package pnpm sent without
+  OIDC it raises a warning on the run that names the package and pnpm's reason
+  (`Trusted publishing (OIDC) was skipped for @jsmemento/… — pnpm: "…"`). That package's
+  trusted publisher is missing, expired, or its fields don't match the workflow: fix it on
+  npmjs.com before the next release.
+- **`npm-check.mjs`** is the job's last step. It asks the registry for every public package at
+  the released version, all of them every 10 seconds, for at most **10 minutes in total**, and
+  fails the job for each one that is not installable by then.
+
+When the last step says `Not on npm yet: …`, look at npmjs.com → *Staged packages*. A version
+that waits there was only staged: approve it with 2FA. Approved within the 10 minutes, the step
+goes green by itself; approved later, re-run the job. If nothing is staged, read the publish
+step's error.
 
 Until the first release through OIDC has succeeded, the `NPM_TOKEN` repository secret stays as
 a fallback; pnpm uses it only when the OIDC exchange fails. npm revokes that token in January
-2027. After a release published through OIDC, delete the secret and the `NODE_AUTH_TOKEN` line
-of the publish step.
+2027: from then on, a package whose OIDC is skipped is not published at all. After a release
+with no `Trusted publishing (OIDC) was skipped` warning, delete the secret and the
+`NODE_AUTH_TOKEN` line of the publish step.
