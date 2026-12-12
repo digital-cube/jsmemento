@@ -21,6 +21,12 @@
 # Each run: fetch -> check out both -> build src/ when its commit changed -> restart the units
 # -> wait for both health checks -> checks through nginx on 127.0.0.1 and through the edge.
 # The server applies pending migrations at start (under an advisory lock).
+# Node: the build and the units run with the Node that $ROOT/node links to: NODE_BIN when it is
+# set, else the newest Node 26 under ~/.nvm, else the one under $ROOT/nvm. When the VM has no
+# Node 26, the script installs one with the VM's nvm into $ROOT/nvm (an NVM_DIR of these sites'
+# own, 10 minutes at most) and nowhere else: ~/.nvm, its aliases and the Node a new shell gets
+# (`nvm alias default`) stay what they were, for the other sites on the VM. Node 25 and later
+# ship without corepack: the Node picked this way gets it from npm when it has none.
 #
 # --install does the one-time steps; it is idempotent (what exists is kept, what is missing is
 # added): the PostgreSQL role and database `memento` with a generated password, .env (mode 600),
@@ -43,6 +49,7 @@ OPS="$ROOT/ops"                    # the deployment files, at origin/<deploy bra
 ENV_FILE="$ROOT/.env"
 CANDIDATES="$ROOT/data/candidates" # MEMENTO_CANDIDATES_DIR, outside src/ (git clean would empty it)
 NODE_LINK="$ROOT/node"             # -> the nvm bin dir the units and the build run with
+NODE_HOME="$ROOT/nvm"              # NVM_DIR of the Node 26 this script installs when ~/.nvm has none
 SHIMS="$ROOT/corepack"             # corepack's pnpm shim: the version package.json pins
 MEMENTO_BIN="$ROOT/bin/memento"    # the CLI of src/ with this deployment's .env
 BUILT="$ROOT/.built"               # the commit src/ was last built at
@@ -94,7 +101,9 @@ https://$SERVICE_HOST ($REPO_URL) into $ROOT:
   bin/memento     the memento CLI of src/ with .env loaded (users, keys, retention, --version)
   data/candidates MEMENTO_CANDIDATES_DIR
   backups/        memento-<date>.dump, daily (memento-prod-backup.timer, ops/$BACKUP_REL)
-  node -> ~/.nvm/…/bin   the Node the build and the units run (newest installed v26)
+  node -> …/bin   the Node the build and the units run: the newest v26 under ~/.nvm, else nvm/'s
+  nvm/            only when ~/.nvm had no Node 26: the one this script installed there with the
+                  VM's nvm (its own NVM_DIR; ~/.nvm and its default stay as they are)
   corepack/       corepack's pnpm shim, first on PATH (the pnpm package.json pins)
 Units (systemctl --user, linked from ops/$UNIT_REL): ${SERVERS[0]} (127.0.0.1:$EXAMPLES_PORT),
 ${SERVERS[1]} (127.0.0.1:$SERVICE_PORT), ${PUSHERS[*]}, ${TIMERS[*]}.
@@ -118,9 +127,10 @@ Then: /memento/api/health 200 on both ports, through nginx on 127.0.0.1 with eac
                          are kept, nothing is printed), then exit; restart with a plain run
   -h, --help             this text
 
-NODE_BIN (default: the newest ~/.nvm/versions/node/v26.*/bin, linked as node/) is where node
-and corepack come from. REPO_URL (default the GitHub repository) is what src/ fetches; a local
-path deploys commits that are not pushed yet.
+NODE_BIN (default: the newest v26.*/bin under ~/.nvm/versions/node, else under
+nvm/versions/node; linked as node/) is where node and corepack come from.
+REPO_URL (default the GitHub repository) is what src/ fetches; a local path deploys commits
+that are not pushed yet.
 A deploy that rebuilds builds in src/ while the old processes still run, then restarts them:
 both sites answer from the old build until the restart (a few seconds of 502 then).
 
@@ -332,28 +342,48 @@ main() {
   echo "prod.sh: https://$EXAMPLES_HOST and https://$SERVICE_HOST serve $REF ($sha)"
 }
 
+# The bin dir of the newest Node 26 under ~/.nvm or under $NODE_HOME (~/.nvm's when both have
+# the same version). Either directory may not exist yet.
 newest_node26() {
-  find "$HOME/.nvm/versions/node" -mindepth 1 -maxdepth 1 -type d -name 'v26.*' 2>/dev/null |
-    sort -V | tail -n 1 | sed 's:$:/bin:'
+  { find "$NODE_HOME/versions/node" "$HOME/.nvm/versions/node" \
+    -mindepth 1 -maxdepth 1 -type d -name 'v26.*' -printf '%f %p/bin\n' 2>/dev/null || true; } |
+    sort -s -k1,1V | tail -n 1 | cut -d' ' -f2-
 }
 
-# node/ -> NODE_BIN when it is set, else the newest installed Node 26 (nvm install 26 if none).
-# Node 25 and later ship without corepack: the nvm Node picked here gets it from npm when it has
+# Node 26 into $NODE_HOME with the VM's nvm, in a bash of its own:
+# - nvm is a shell function, and `timeout` runs programs: `timeout 600 nvm install 26` could
+#   only ever answer "failed to execute" (127);
+# - NVM_DIR is $NODE_HOME, not ~/.nvm, because `nvm install` does more than install: it
+#   rewrites alias/lts/* from nodejs.org and creates `default` when there is none. A default of
+#   lts/* (or node, or stable) then resolves to the new Node 26 in every new shell of the VM,
+#   which hosts other sites. With an NVM_DIR of this site's own, ~/.nvm is only read (nvm.sh);
+# - --no-use, and the child: nothing of nvm reaches this shell (PATH, NVM_BIN, the function).
+install_node26() {
+  mkdir -p "$NODE_HOME"
+  # shellcheck disable=SC2016 # $HOME is for the child bash to expand
+  NVM_DIR="$NODE_HOME" timeout 600 \
+    bash -c '. "$HOME/.nvm/nvm.sh" --no-use && nvm install --no-progress 26' >/dev/null ||
+    die 1 "nvm install 26 into $NODE_HOME failed, or took more than 10 minutes"
+}
+
+# node/ -> NODE_BIN when it is set, else the newest installed Node 26: under ~/.nvm, or under
+# $NODE_HOME, where this script installs one when there is none (install_node26).
+# Node 25 and later ship without corepack: the Node picked here gets it from npm when it has
 # none. A NODE_BIN without corepack is refused by main.
 pick_node() {
   local bin="${NODE_BIN:-}"
   if [[ -z "$bin" ]]; then
     bin="$(newest_node26)"
     if [[ -z "$bin" || ! -x "$bin/node" ]]; then
-      [[ -s "$HOME/.nvm/nvm.sh" ]] || die 1 "no Node 26 under ~/.nvm and no nvm to install one"
-      echo "    no Node 26 under ~/.nvm — nvm install 26"
-      # shellcheck source=/dev/null
-      (. "$HOME/.nvm/nvm.sh" && timeout 600 nvm install 26 >/dev/null)
+      [[ -s "$HOME/.nvm/nvm.sh" ]] || die 1 "no Node 26 under ~/.nvm or $NODE_HOME, and no nvm to install one"
+      echo "    no Node 26 under ~/.nvm or $NODE_HOME — nvm install 26 into $NODE_HOME (~/.nvm stays as it is)"
+      install_node26
       bin="$(newest_node26)"
     fi
     if [[ -n "$bin" && -x "$bin/node" && ! -x "$bin/corepack" ]]; then
       echo "    no corepack in $bin — npm install -g corepack"
-      (PATH="$bin:$PATH" timeout 300 npm install -g corepack >/dev/null)
+      (PATH="$bin:$PATH" timeout 300 npm install -g corepack >/dev/null) ||
+        die 1 "npm install -g corepack into $bin failed, or took more than 5 minutes"
     fi
   fi
   [[ -n "$bin" && -x "$bin/node" ]] || die 1 "no node at ${bin:-<none>}"

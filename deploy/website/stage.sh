@@ -12,6 +12,10 @@
 # Idempotent: when releases/<short sha> already holds that commit built with the same three
 # variables and `current` points at it, nothing is rebuilt or moved; the script only checks the
 # site again.
+# Node: the build runs with the Node in NODE_BIN (default: this VM's nvm Node 26,
+# ~/.nvm/versions/node/v26.15.0/bin), which must have corepack (Node 25 and later ship without
+# it). Unlike the two prod.sh, which install a missing Node 26 into a directory of their own and
+# a missing corepack from npm, this script installs neither: it says what is missing and stops.
 # The vhost (deploy/website/nginx/stage.memento-service.org.conf) is linked from $ROOT/src, so
 # a deploy that changes it reloads nginx; --install links it the first time.
 # Works from any copy of the script: it deploys what the remote branch has, not the checkout
@@ -58,7 +62,8 @@ then checks / (200) and a missing page (404) through nginx on 127.0.0.1, and / t
 Build variables (src/site.mjs): SITE_URL is $SITE_URL; EXAMPLE_URL (default
 https://examples.stage.memento-service.org) and SERVICE_URL (default
 https://service.stage.memento-service.org) may be overridden from the environment.
-NODE_BIN (default the nvm Node 26) is where node and corepack come from.
+NODE_BIN (default: the nvm Node 26, ~/.nvm/versions/node/v26.15.0/bin) is where node and
+corepack come from; the script installs neither.
 REPO_URL (default the GitHub repository) is what src/ fetches; a local path
 (REPO_URL=/home/digital/work/jsmemento) deploys commits that are not pushed yet. The next run
 without it fetches from GitHub again.
@@ -185,6 +190,7 @@ main() {
   echo "==> prune (keep $KEEP)"
   local old
   # newest first by the time each release became current; never the current one
+  # shellcheck disable=SC2012 # release names are short shas, ls -t sorts them by mtime
   ls -1dt "$RELEASES"/*/ 2>/dev/null | sed 's:/$::' | tail -n +$((KEEP + 1)) | while read -r old; do
     [[ "$old" == "$RELEASES/$sha" ]] && continue
     echo "    removing releases/${old##*/}"

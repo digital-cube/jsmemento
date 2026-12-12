@@ -20,6 +20,17 @@ share one version.
   `tools/release/oidc-skips.mjs` reads pnpm's `Skipped OIDC` lines from the publish step, also
   when the publish failed, and raises one warning per reason with the packages it is about.
   Both scripts are tested offline (`pnpm test:tools`, part of CI).
+- **`deploy/website/prod.sh` and `deploy/examples/prod.sh` can install Node 26, and leave the
+  VM's default Node alone.** On a VM without Node 26 both died before the build with
+  `timeout: failed to execute process` (exit 127): the step was `timeout 600 nvm install 26`,
+  and nvm is a shell function, which `timeout` cannot run. Installed by hand on 2026-12-12,
+  `nvm install 26` then moved the default Node of `digitalcube-production-websites` from 24 to
+  26 for every new shell: it rewrites `~/.nvm/alias/lts/*` from nodejs.org, and the default
+  there is `lts/*`. The scripts now run the VM's nvm in a bash of its own under the same 10
+  minutes, with `<site>/nvm` as its `NVM_DIR`: Node 26 lands there, `node/` links to it, and
+  `~/.nvm` is only read. A Node 26 already under `~/.nvm` is still the one picked. An nvm with
+  no `versions/` directory yet no longer ends the script without a word. Tested for real in a
+  throwaway `HOME` (`pnpm test:deploy`, needs the network; not part of CI).
 
 ## [1.2.0] - 2026-12-12
 
