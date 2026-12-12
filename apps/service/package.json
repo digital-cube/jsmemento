@@ -13,8 +13,8 @@
     "test:cov": "vitest run --coverage"
   },
   "dependencies": {
-    "@jsudc/core": "0.15.0",
-    "@jsudc/react": "0.15.0",
+    "@jsudc/core": "0.16.0",
+    "@jsudc/react": "0.16.0",
     "@jsmemento/core": "workspace:*",
     "@jsmemento/react": "workspace:*",
     "@jsmemento/ui-shell": "workspace:*",
