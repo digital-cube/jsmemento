@@ -54,7 +54,8 @@ jobs:
         run: pnpm typecheck
       # tools/release: what release.yml's `npm` job runs on a tag (the registry check, the OIDC
       # warning), here against a fake registry — a tag is too late to find out it is broken.
-      - name: Release tools (the npm job's scripts, offline)
+      # docker/test: the Dockerfile's check of a cross-installed tree's native bindings.
+      - name: Release tools (the npm job's scripts, offline) and the image's build guard
         run: pnpm test:tools
       # --log-prefix=none: without turbo's "<package>:<task>: " before every line, Vitest's
       # `::error file=…` lines reach GitHub, so a failing test shows as an annotation on the run
@@ -124,6 +125,19 @@ jobs:
           build-args: VERSION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # release.yml publishes linux/arm64 as well, from an amd64 runner like this one and without
+      # QEMU. The same cross build here, thrown away: the stages that run pnpm are shared with
+      # the step above, the rest is the arm64 production tree (docker/check-native.mjs reads its
+      # native binding) and COPY. A change that makes a step execute on the target fails the
+      # pull request ("exec format error"), not the release on main.
+      - name: Build image for linux/arm64 (cross-built, no emulator)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          build-args: VERSION=${{ github.sha }}
+          cache-from: type=gha
+          outputs: type=cacheonly
       - name: Start the stack
         run: docker compose -f docker-compose.yaml up -d --wait --no-build
       - uses: pnpm/action-setup@v4

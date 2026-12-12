@@ -142,6 +142,12 @@ MEMENTO_E2E_DATABASE_URL=postgresql://jsmemento:jsmemento@localhost:5432/jsmemen
 docker compose -f docker-compose.yaml down -v
 ```
 
+The image builds for the other architecture without QEMU (`docker buildx build --platform
+linux/arm64 .` on amd64): only the `bundle` stage of the `Dockerfile` depends on the target, and
+it runs on the build machine. Keep it that way — a `RUN` in the runtime stage would execute on
+the target, and neither the release nor CI's arm64 build has an emulator for it. The guard on
+the cross-installed native binding, `docker/check-native.mjs`, is tested by `pnpm test:tools`.
+
 If the development `compose.yaml` stack is running, move the ports first
 (`MEMENTO_PORT=3300 POSTGRES_PORT=55432 REDIS_PORT=56379`) and adjust the URLs.
 

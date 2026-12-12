@@ -42,6 +42,22 @@ share one version.
   by `@jsmemento/server`) hears of each lost connection once: the server logs it as a warning
   (`postgres connection error`), the CLI and code that passes no `onError` stay silent. SQLite
   has no connection to lose.
+- **The arm64 image is cross-built: the release no longer runs Node under QEMU.** The
+  `Dockerfile`'s build stage ran on the target platform, so on GitHub's amd64 runners the arm64
+  half of every image build executed `pnpm install`, turbo, Vite and tsc under emulation. Since
+  Node 26 that died now and then with `qemu: uncaught target signal 4 (Illegal instruction)`
+  (one of the four builds of 2026-12-12), and on a tag a failed image job holds back the GitHub
+  release and the npm packages until somebody re-runs it. The stages that run a command are now
+  on the build platform and run once for both architectures; a `bundle` stage installs the
+  production trees for the target (`pnpm deploy --prod --os=linux --cpu=<x64|arm64>
+  --libc=glibc`), `docker/check-native.mjs` fails the build unless every `*.node` file in them
+  (`@node-rs/argon2`'s binding, the only one) is an ELF for that CPU and for glibc, and the
+  runtime stage is `COPY` only. `release.yml` sets up no emulator any more, so a step that would
+  execute on arm64 fails instead of being emulated, and CI's image job cross-builds
+  `linux/arm64` as well. The image holds the same files, environment and entrypoints as
+  before, and `docker build` / `podman build` for the machine's own platform work as they did;
+  Docker's legacy builder (`DOCKER_BUILDKIT=0`) cannot build it, it does not set
+  `BUILDPLATFORM`.
 
 ## [1.2.0] - 2026-12-12
 

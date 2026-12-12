@@ -163,6 +163,15 @@ docker run -d -p 3000:3000 \
 
 - Base `node:26-bookworm-slim` (Node 26 LTS; the images up to 1.1.0: Node 24); runs as the
   unprivileged `node` user.
+- Cross-built: the stages of the `Dockerfile` that run pnpm, turbo, Vite and tsc are on the
+  build platform (`--platform=$BUILDPLATFORM`), the production dependencies are then installed
+  for the target (`pnpm deploy --os --cpu --libc`: the only native code is the binding of
+  `@node-rs/argon2`, which `docker/check-native.mjs` verifies) and the runtime stage is `COPY`
+  only. So `docker buildx build --platform linux/arm64 -t jsmemento .` on an amd64 machine, or
+  `podman build --platform linux/arm64 …`, needs no QEMU, and the release builds both
+  architectures without one. Targets: `linux/amd64` and `linux/arm64`; another one is refused.
+  The builder has to set `BUILDPLATFORM` and `TARGETARCH`: BuildKit (Docker's default) and
+  podman/buildah do, Docker's legacy builder (`DOCKER_BUILDKIT=0`) does not.
 - Working directory `/app`, entrypoint `node dist/server.js`: applies pending Drizzle
   migrations (PostgreSQL: under an advisory lock, one process at a time), loads lookups, listens. `SIGTERM` closes WebSocket clients (`1001`), Redis and
   the pool, then exits 0.

@@ -15,7 +15,7 @@
     "test:coverage": "turbo run test:cov",
     "test:e2e": "turbo run test:e2e",
     "test:full": "sh tools/test-full.sh",
-    "test:tools": "node --test 'tools/release/test/*.test.mjs'",
+    "test:tools": "node --test 'tools/release/test/*.test.mjs' 'docker/test/*.test.mjs'",
     "test:deploy": "bash deploy/test/pick-node.test.sh",
     "typecheck": "turbo run typecheck",
     "lint": "biome check .",
