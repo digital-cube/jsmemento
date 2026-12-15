@@ -96,9 +96,9 @@ useEffect(() => {
 
 Pin to these and bump deliberately (verify with `npm view <pkg> version`):
 
-- `@jsudc/core` 0.16.0
-- `@jsudc/server` 0.16.0
-- `@jsudc/react` 0.16.0
+- `@jsudc/core` 0.18.0
+- `@jsudc/server` 0.18.0
+- `@jsudc/react` 0.18.0
 
 The three share one version line since 0.10.0 and are bumped together. pnpm refuses a release
 that is too new (its release-age gate) unless `pnpm-workspace.yaml` names the exact version

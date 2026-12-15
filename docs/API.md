@@ -301,7 +301,7 @@ curl -s localhost:8000/memento/udc/list -H "Authorization: Bearer mk_…" \
 
 `GET /memento/healthz` (the UDC plugin's own liveness, no key) answers `{"ok":true}`.
 Embedding the plugin: `mementoPlugin`'s `udc` option takes your own `CollectionRegistry`, or
-`false` to serve none. Built with `@jsudc/*` 0.16, like memento's own (a registry with
+`false` to serve none. Built with `@jsudc/*` 0.18, like memento's own (a registry with
 `postgres_jsonb` or `postgres_table` collections imports their pieces from
 `@jsudc/server/postgres`, where `@jsudc/server` 0.7 moved them). At startup
 `@jsudc/server` checks every `lookup` field and `row_link` of the registry against the

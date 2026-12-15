@@ -7,6 +7,40 @@ share one version.
 
 ## [Unreleased]
 
+### Changed
+
+- **`@jsudc/*` 0.18.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.16.0 → 0.18.0,
+  pinned exactly as before). jsudc's 0.17.0 and 0.18.0 are about two renderers memento does not
+  use, the planner and the kanban: memento's collections list `table` and `chart` only and the
+  two sites register those two. So the examples site and the service site draw and behave as
+  with 0.16, memento's collections, their wire format and the database are unchanged, and no
+  source or test of memento changed for the bump. `@jsudc/server` has no code change in either
+  release. What a host sees:
+  - **Embedding (`mementoPlugin`'s `udc` option, your own `CollectionRegistry`):** your
+    `@jsudc/core` and `@jsudc/server` have to be 0.18 too (their peer range is `^0.18.0`).
+    Nothing else changes there: the imports are the ones 1.2.0 describes.
+  - **The table, the chart, the toolbar, the filter builder and `UdcI18nProvider` are 0.16's**:
+    the resize handles, the header's CSS tokens and the filter builder's date picker are as
+    1.2.0 describes them. The stylesheet gains planner rules only, and the dictionaries gain
+    planner and kanban strings only (en, sr, de, it).
+  - **If you parse view blocks of your own with `@jsudc/core`** (available, not used here): a
+    parsed `planner_options.unplaced` now always carries `side: "end"` (0.17), and a
+    `planner_options.unplaced.side` other than `start` or `end` stops `@jsudc/server`'s
+    registry at startup, naming the `view.yaml`; a parsed `kanban_options.buckets` always
+    carries `show_color_dot: true` (0.18). `kanban_options.board.buckets_foldable` is in the
+    parsed block only when the view sets it. A test of yours that `toEqual`s such a block sees
+    the new keys; a view that sets none of them loads and draws as before.
+  - **If you draw a planner or a kanban with `@jsudc/react`**, its own changelog has the two
+    releases in full. Without a new option only two things look different: a planner whose
+    unplaced column lists undated items counts them in the toolbar (0.17), and a kanban with
+    `buckets_editable: false` and `buckets_sortable: true` gets a column menu with Move left /
+    Move right, its Delete entry always labelled "Delete bucket" (0.18). `PlannerCardContext`
+    has one more field, `day`, and the UI kit's `DropdownMenuItem` takes an optional `title`
+    (a UI kit of your own compiles without it; memento's sites pass none).
+  - No new dependency and no new peer; `pnpm install` reports no peer problem.
+    `pnpm-workspace.yaml`'s `minimumReleaseAgeExclude` names the three new versions (0.18.0
+    reached npm on 2026-12-15, inside pnpm's release-age gate).
+
 ### Fixed
 
 - **The release workflow no longer fails a release that was published.** The `npm` job's last
