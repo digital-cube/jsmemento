@@ -9,37 +9,64 @@ share one version.
 
 ### Changed
 
-- **`@jsudc/*` 0.18.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.16.0 → 0.18.0,
-  pinned exactly as before). jsudc's 0.17.0 and 0.18.0 are about two renderers memento does not
-  use, the planner and the kanban: memento's collections list `table` and `chart` only and the
-  two sites register those two. So the examples site and the service site draw and behave as
-  with 0.16, memento's collections, their wire format and the database are unchanged, and no
-  source or test of memento changed for the bump. `@jsudc/server` has no code change in either
-  release. What a host sees:
+- **`@jsudc/*` 0.19.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.16.0 → 0.19.0,
+  pinned exactly as before). Three jsudc releases in one step. 0.17.0 and 0.18.0 are about two
+  renderers memento does not use, the planner and the kanban: memento's collections list
+  `table` and `chart` only and the two sites register those two. 0.19.0 is about the table and
+  its toolbar, which both sites draw, and every option it adds is opt-in: memento sets none of
+  them. Memento's collections, their wire format and the database are unchanged, no source or
+  test of memento changed for the bump, and `@jsudc/server` has no code change in any of the
+  three releases. What a host sees:
   - **Embedding (`mementoPlugin`'s `udc` option, your own `CollectionRegistry`):** your
-    `@jsudc/core` and `@jsudc/server` have to be 0.18 too (their peer range is `^0.18.0`).
+    `@jsudc/core` and `@jsudc/server` have to be 0.19 too (their peer range is `^0.19.0`).
     Nothing else changes there: the imports are the ones 1.2.0 describes.
-  - **The table, the chart, the toolbar, the filter builder and `UdcI18nProvider` are 0.16's**:
-    the resize handles, the header's CSS tokens and the filter builder's date picker are as
-    1.2.0 describes them. The stylesheet gains planner rules only, and the dictionaries gain
-    planner and kanban strings only (en, sr, de, it).
+  - **One thing looks different on the two sites: a table with no rows.** The "Nothing
+    matches" panel is now a row inside the table, under its header, and no longer a block below
+    the `<table>` (0.19, `data-testid="table-empty-row"` around the unchanged
+    `data-testid="table-empty"`). Unscrolled it sits where it sat. In a table wider than its
+    frame (the examples site's `events`), scrolling sideways used to carry the panel away with
+    the columns; it now stays centred under the header. The service site's own tables (keys,
+    users) draw their own empty line and are as they were, as is the chart's empty state.
+  - **Everything else the two sites draw is unchanged**: the table, the toolbar, the search
+    box (still named "Search", debounced 300 ms), a header click (ascending, descending, none),
+    the resize handles, the filter builder and its date picker, the toolbar chips, the pager
+    and the chart, in light and in dark, with the same strings in English and in Serbian.
+  - **The markup gains attributes, and loses none** (0.19): `data-part` on the toolbar and its
+    groups (`toolbar`, `toolbar-search`, `toolbar-filters`, `toolbar-info`), on the table's
+    root (`table`, which also carries `--udc-table-row-height`, here `40px`), on its scroller
+    (`table-scroll`) and on the empty row (`empty-row`); `data-layout="fixed"` on the `<table>`
+    and `data-col-id` on every `<th>`. Classes, test ids and texts are unchanged. A snapshot of
+    yours over a jsudc table sees the new attributes; a selector on a test id or a role does not
+    care.
+  - **The stylesheet and the dictionaries grow, nothing in them changes**: planner and kanban
+    rules and strings (0.17, 0.18), and four strings for a columns menu memento does not switch
+    on (`APP.COLUMNS_MENU`, `COLUMNS_MENU_TITLE`, `COLUMNS_SHOW_ALL`, `COLUMNS_NOT_HIDEABLE`;
+    0.19), in en, sr, de and it. The search box takes its accessible name from
+    `TBL_<COLLECTION>.SEARCH_LABEL` when your messages have that key (0.19); memento's have
+    none, so it stays `APP.SEARCH`. Each site's script is about 13 kB larger (4 kB gzipped).
   - **If you parse view blocks of your own with `@jsudc/core`** (available, not used here): a
     parsed `planner_options.unplaced` now always carries `side: "end"` (0.17), and a
     `planner_options.unplaced.side` other than `start` or `end` stops `@jsudc/server`'s
     registry at startup, naming the `view.yaml`; a parsed `kanban_options.buckets` always
     carries `show_color_dot: true` (0.18). `kanban_options.board.buckets_foldable` is in the
     parsed block only when the view sets it. A test of yours that `toEqual`s such a block sees
-    the new keys; a view that sets none of them loads and draws as before.
-  - **If you draw a planner or a kanban with `@jsudc/react`**, its own changelog has the two
-    releases in full. Without a new option only two things look different: a planner whose
-    unplaced column lists undated items counts them in the toolbar (0.17), and a kanban with
-    `buckets_editable: false` and `buckets_sortable: true` gets a column menu with Move left /
-    Move right, its Delete entry always labelled "Delete bucket" (0.18). `PlannerCardContext`
-    has one more field, `day`, and the UI kit's `DropdownMenuItem` takes an optional `title`
-    (a UI kit of your own compiles without it; memento's sites pass none).
+    the new keys. 0.19's keys (`search.debounce_ms`, `column_visibility`, `sort_cycle`,
+    `column_resize.layout`, a column's `hideable`, `hidden_by_default`, `max_width` and
+    `row_height`) are in a parsed view only when it sets them; a view that sets none of all
+    these loads and draws as before.
+  - **If you build on `@jsudc/react` yourself**, its own changelog has the three releases in
+    full. Without a new option: a planner whose unplaced column lists undated items counts them
+    in the toolbar (0.17); a kanban with `buckets_editable: false` and `buckets_sortable: true`
+    gets a column menu with Move left / Move right, its Delete entry always labelled "Delete
+    bucket" (0.18); the table's empty state is the row described above (0.19). The headless
+    model's `onCount` is `onRendererCount` now, with `onCount` kept as a deprecated alias
+    (0.19; memento does not use the headless model). `PlannerCardContext` has one more field,
+    `day`, the UI kit's `DropdownMenuItem` takes an optional `title` and its checkbox an
+    optional `disabled`, and the kit's `Popover` is a thin wrapper around Radix's with the same
+    props (a UI kit of your own compiles as before; memento's sites pass none of these).
   - No new dependency and no new peer; `pnpm install` reports no peer problem.
-    `pnpm-workspace.yaml`'s `minimumReleaseAgeExclude` names the three new versions (0.18.0
-    reached npm on 2026-12-15, inside pnpm's release-age gate).
+    `pnpm-workspace.yaml`'s `minimumReleaseAgeExclude` names the three new versions (0.19.0
+    reached npm on 2026-12-16, inside pnpm's release-age gate).
 
 ### Fixed
 
