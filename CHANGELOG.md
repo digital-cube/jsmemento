@@ -7,6 +7,35 @@ share one version.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
+**`@jsudc/*` 0.19, and a server that outlives a lost PostgreSQL connection.** The three jsudc
+packages move from 0.16.0 to 0.19.0; a connection PostgreSQL closes under the pool no longer
+ends the server or a long-running `memento` command, and `connect(url, { onError })` is the new
+way to hear of one; the arm64 half of the image is cross-built instead of emulated. The rest is
+about the release workflow and the two production deploy scripts.
+
+**Upgrading from 1.2.0 needs no migration**: the database schema is the same on PostgreSQL and
+on SQLite, and so are the collections, their wire format, the HTTP API and what the image
+holds. Code that embeds `@jsmemento/server` with its own `CollectionRegistry` has to move its
+`@jsudc/core` and `@jsudc/server` to 0.19, as *Changed* lists; nobody else has to do anything.
+On the two sites one thing looks different: where the "Nothing matches" panel of an empty
+table sits.
+
+The tag `v1.3.0` publishes the image `ghcr.io/digital-cube/jsmemento` as `:1.3.0`, `:1.3`,
+`:1` and `:latest` (`:1.2.0` and `:1.2` stay the previous release), and `@jsmemento/core`,
+`server`, `cli`, `react` and `lookups` 1.3.0 on npm.
+
+### Added
+
+- **`connect(url, { onError })` in `@jsmemento/server`**: `onError(error)` is called for a
+  PostgreSQL connection the pool lost (PostgreSQL restarted, a backend was terminated, the
+  network dropped), at most once per connection. It is for your log: the pool has already
+  dropped the connection and opens another when it needs one, and without `onError` the loss
+  is silent. It must not throw. The options of `connect` are now the exported type
+  `ConnectOptions` (`max`, as before, and `onError`); SQLite has no connection to lose and
+  ignores both. The fix this belongs to is under *Fixed*.
+
 ### Changed
 
 - **`@jsudc/*` 0.19.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.16.0 → 0.19.0,
@@ -67,6 +96,9 @@ share one version.
   - No new dependency and no new peer; `pnpm install` reports no peer problem.
     `pnpm-workspace.yaml`'s `minimumReleaseAgeExclude` names the three new versions (0.19.0
     reached npm on 2026-12-16, inside pnpm's release-age gate).
+- **`deploy/examples/prod.sh` deploys `v1.3.0` by default** (`DEFAULT_REF`, moved with the
+  release's version bump); `--ref v1.2.0` is the rollback. Production of the examples and
+  service sites moves only when somebody runs the script.
 
 ### Fixed
 
@@ -102,10 +134,9 @@ share one version.
   over one connection — an idle one, or one held by a transaction or by the migration lock
   (the pool takes its own listener off a client it hands out). Both have a listener now. The
   pool drops the connection, the request that was using it answers `500`, and the next query
-  opens a new one; nothing is retried. `connect(url, { onError })` (`ConnectOptions`, exported
-  by `@jsmemento/server`) hears of each lost connection once: the server logs it as a warning
-  (`postgres connection error`), the CLI and code that passes no `onError` stay silent. SQLite
-  has no connection to lose.
+  opens a new one; nothing is retried. The new `connect(url, { onError })` (*Added*) hears of
+  each lost connection once: the server logs it as a warning (`postgres connection error`),
+  the CLI and code that passes no `onError` stay silent. SQLite has no connection to lose.
 - **The arm64 image is cross-built: the release no longer runs Node under QEMU.** The
   `Dockerfile`'s build stage ran on the target platform, so on GitHub's amd64 runners the arm64
   half of every image build executed `pnpm install`, turbo, Vite and tsc under emulation. Since
@@ -671,6 +702,7 @@ real-time WebSocket streaming, chats, Handlebars rendering, a CLI and React comp
 - **Phase 1 — core API & multitenancy**: pnpm/Turbo monorepo, Zod protocol, Drizzle schema
   with immutable events, API keys with scopes, events / query / entity history / describe.
 
-[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.3.0
 [1.2.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.2.0
 [1.1.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.1.0

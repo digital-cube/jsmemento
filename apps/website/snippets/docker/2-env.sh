@@ -2,5 +2,5 @@
 # (:latest is the newest release, :main the newest commit)
 cat > .env <<'ENV'
 POSTGRES_PASSWORD=change-me
-MEMENTO_IMAGE=ghcr.io/digital-cube/jsmemento:1.2.0
+MEMENTO_IMAGE=ghcr.io/digital-cube/jsmemento:1.3.0
 ENV

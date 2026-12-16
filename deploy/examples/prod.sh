@@ -11,7 +11,7 @@
 #
 # Two checkouts of digital-cube/jsmemento under $ROOT, one clone (src/ is the repository,
 # ops/ a `git worktree` of it):
-#   src/  the APPLICATION, detached at a release tag (default v1.2.0, --ref for another), built
+#   src/  the APPLICATION, detached at a release tag (default v1.3.0, --ref for another), built
 #         in place: pnpm (package.json's packageManager, through corepack) + the Dockerfile's
 #         turbo filters. Production runs releases, not main.
 #   ops/  the DEPLOYMENT files, detached at origin/main (--deploy-branch): this script, the
@@ -55,7 +55,7 @@ MEMENTO_BIN="$ROOT/bin/memento"    # the CLI of src/ with this deployment's .env
 BUILT="$ROOT/.built"               # the commit src/ was last built at
 BACKUPS="$ROOT/backups"            # memento-<date>.dump, written by memento-prod-backup.service
 REPO_URL="${REPO_URL:-https://github.com/digital-cube/jsmemento.git}"
-DEFAULT_REF=v1.2.0
+DEFAULT_REF=v1.3.0
 EXAMPLES_HOST=examples.memento-service.org
 SERVICE_HOST=service.memento-service.org
 EXAMPLES_PORT=8200
