@@ -136,6 +136,23 @@ test("published: every package is there on the first round, nothing waits", asyn
   assert.equal(registry.calls.length, 6);
 });
 
+test("published on the first round while the clock moves between two readings: still no wait", async () => {
+  // CI run 49686389275: the wall clock ticked between the start and the first round, so every
+  // line ended in "(after 0.0 s)" and the command's own test failed. Here it ticks on every
+  // reading, which the fake clock above (it only moves in `sleep`) never does.
+  const registry = fakeRegistry({ at: { [NAMES[0]]: 0, [NAMES[1]]: 0, [NAMES[2]]: 0 } });
+  let ms = 0;
+  const results = await checkRegistry({ ...registry.options, now: () => ms++ });
+  assert.deepEqual(
+    results.map((r) => [r.state, r.waitedMs]),
+    NAMES.map(() => ["published", 0]),
+  );
+  assert.deepEqual(
+    report(results, VERSION).lines,
+    NAMES.map((name) => `${name}@${VERSION} is on npm, with provenance`),
+  );
+});
+
 test("published late: the 1.2.0 release, approved by hand 76-146 s after the publish step", async () => {
   // run 48957862013: cli went live 76 s after the check started, lookups 88 s, core 146 s. The
   // old check gave each package its own 60 s, one after another, and never looked at cli again.

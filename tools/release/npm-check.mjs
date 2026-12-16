@@ -133,9 +133,10 @@ export async function checkRegistry({
   const results = new Map(names.map((name) => [name, { name, state: "unknown", waitedMs: 0 }]));
   let pending = [...names];
   let announced = false;
-  for (;;) {
-    // how long a package was waited for is when its round was asked, not when it was answered
-    const waitedMs = now() - started;
+  for (let round = 0; ; round++) {
+    // how long a package was waited for is when its round was asked, not when it was answered;
+    // the first round is asked at the start: 0, also when the clock ticked since `started`
+    const waitedMs = round === 0 ? 0 : now() - started;
     const looks = await Promise.all(
       pending.map((name) => look(name, { version, registry, fetch })),
     );

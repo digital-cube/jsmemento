@@ -76,7 +76,10 @@ share one version.
   passed, and the job ended red with everything installable. The check is now
   `tools/release/npm-check.mjs`: it asks the registry document and the tarball of every public
   package, all of them every 10 seconds, for at most 10 minutes in total, and still fails the
-  job for a version that is staged or missing when that time is up.
+  job for a version that is staged or missing when that time is up. A package that is there at
+  the first look is reported without a wait whatever the clock did in between: when a
+  millisecond passed between the start and that look, its line ended in "(after 0.0 s)", which
+  failed the check's own test in CI once (2026-12-16, on a commit that did not touch it).
 - **The "trusted publishing did not work" warning names the packages and the reason.**
   `tools/release/oidc-skips.mjs` reads pnpm's `Skipped OIDC` lines from the publish step, also
   when the publish failed, and raises one warning per reason with the packages it is about.
