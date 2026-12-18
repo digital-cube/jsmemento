@@ -7,6 +7,25 @@ share one version.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-18
+
+**`@jsudc/*` 0.21.** The three jsudc packages move from 0.19.0 to 0.21.0, two additive
+releases in one step, and that is the whole release: memento's own code behaves as it did in
+1.3.0. jsudc's new `udc.distinct` action arrives with it; memento's own collections do not
+answer it yet and say so in `describe`.
+
+**Upgrading from 1.3.0 needs no migration**: the database schema is the same on PostgreSQL and
+on SQLite, and so are the collections, the rows they serve, the HTTP API and what the image
+holds. Code that embeds `@jsmemento/server` with its own `CollectionRegistry` has to move its
+`@jsudc/core` and `@jsudc/server` to 0.21, and, if it writes jsudc's parsed view types by hand
+in TypeScript, add the keys *Changed* lists; nobody else has to do anything. Code that uses
+`@jsmemento/react`, `core`, `cli` or `lookups`, a producer on the HTTP API, and a deployment
+of the image need nothing. The two sites look as they did.
+
+The tag `v1.4.0` publishes the image `ghcr.io/digital-cube/jsmemento` as `:1.4.0`, `:1.4`,
+`:1` and `:latest` (`:1.3.0` and `:1.3` stay the previous release), and `@jsmemento/core`,
+`server`, `cli`, `react` and `lookups` 1.4.0 on npm.
+
 ### Changed
 
 - **`@jsudc/*` 0.21.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.19.0 → 0.21.0,
@@ -770,7 +789,8 @@ real-time WebSocket streaming, chats, Handlebars rendering, a CLI and React comp
 - **Phase 1 — core API & multitenancy**: pnpm/Turbo monorepo, Zod protocol, Drizzle schema
   with immutable events, API keys with scopes, events / query / entity history / describe.
 
-[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.4.0
 [1.3.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.3.0
 [1.2.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.2.0
 [1.1.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.1.0
