@@ -7,6 +7,74 @@ share one version.
 
 ## [Unreleased]
 
+### Changed
+
+- **`@jsudc/*` 0.21.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.19.0 → 0.21.0,
+  pinned exactly as before). Two jsudc releases in one step, both additive: 0.20.0 adds the
+  `udc.distinct` action and options for the kanban and the planner, 0.21.0 more of those, bar
+  charts that lie down, and kit components (`Sheet`, `Stepper`, `FileDropzone`). Every option
+  is opt-in and memento sets none of them. Memento's collections, the rows they serve and the
+  database are unchanged, and no behaviour of memento's code changed for the bump: the only
+  edit is in the tests, where the one that places every jsudc action under a scope now lists
+  `distinct` as a read. What a host sees:
+  - **Embedding `@jsmemento/server` (`mementoPlugin`'s `udc` option, your own
+    `CollectionRegistry`):** your `@jsudc/core` and `@jsudc/server` have to be 0.21 too (their
+    peer range is `^0.21.0`). A `Source` of your own needs no change. TypeScript only: code of
+    yours that writes one of core's *parsed* types by hand has to add what 0.21 added.
+    `ChartOptions` has four more required keys (`orientation`, `sort`, `value_labels`,
+    `table_toggle`), the parsed kanban options carry `buckets.show_more`, the parsed planner
+    options `unplaced.sections`, `TableHeaderSettings` carries `required_markers`, and
+    `lanes.hide_empty` is `boolean | "no-value"`. A view that goes through the schema's
+    `parse(…)`, as memento's own do, is not affected: memento had no such code to change.
+  - **`@jsmemento/react`, `core`, `cli` and `lookups` do not depend on jsudc**: nothing changes
+    for code that uses them.
+  - **`udc.distinct` exists, and memento's own collections do not answer it.**
+    `POST /memento/udc/distinct` (the values found in one field, for a filter chip) is a new
+    action, and `describe` says who answers it in `capabilities.distinct`. `events`,
+    `cpu_load` and `activity`, and the service site's `api_keys`, `api_key_events`,
+    `api_key_history`, `api_key_activity`, `api_key_usage`, `admin_users` and `admin_api_keys`
+    are served by memento's own sources (`EventCollectionSource`, `ActivityCollectionSource`,
+    `TableCollectionSource`), which have no `distinct`: they report `distinct: false` and the
+    action answers `unsupported_op` ("collection events does not support distinct"). `menu`
+    is jsudc's `yaml_menu` source and reports `distinct: true`, except where one process
+    serves both sites (`MEMENTO_SERVICE_UI_DIR`): there memento's per-Host wrapper around it
+    has no `distinct`, and it reports `false`. A collection of your own on a built-in jsudc
+    source (`postgres_jsonb`, `postgres_table`, `sqlite_table`, `memory`, …) answers it; a
+    `Source` of your own without a `distinct` method reports `false`, like memento's. Under
+    1.3.0 the action did not exist ("unsupported action: distinct"), so nothing that worked
+    stops working; `@jsudc/react`'s new `useUdcFieldValues` reads `supported: false` for
+    memento's collections and sends no request. The action needs the `read` scope, like
+    `list`, and a collection's credential (key, session, admin) applies to it as to every
+    other action.
+  - **`describe` gains keys and loses none**: `capabilities.distinct` on every collection, and
+    the `chart_options` of the four collections that have a chart (`activity`, `cpu_load`,
+    `api_key_activity`, `api_key_usage`) carry 0.21's four keys at their defaults
+    (`orientation: "vertical"`, `sort: "none"`, `value_labels: false`, `table_toggle: false`).
+    A browser bundle built with `@jsudc/react` 0.19 reads both: the 1.3.0 examples site, served
+    by this server, draws its tables and charts as before.
+  - **Nothing looks different on the two sites.** 0.19.0 and 0.21.0 were compared side by side
+    on the same data: the tables, the toolbar, search, sorting, the filter builder and its date
+    picker, the toolbar chips, the pager, the CPU monitor's chart, the activity and usage
+    charts with their read-outs, both sites at 1440 px and at 390 px, in light and in dark.
+    The screenshots are the same to the pixel and the read-outs word for word. Of what jsudc
+    0.21.0 lists as changed, the narrow planner, touch drag on the planner and Ctrl+Home /
+    Ctrl+End in `Command` are about components neither site draws; the chart read-out's new
+    wording ("N rows in this category") is for a chart over categories, and memento's four
+    charts are over time.
+  - **The markup gains attributes, and the segmented control's classes change**: the kit's
+    segmented control (the "Pages · Infinite" toggle, the renderer tabs, the language switch
+    in the top bar, the filter builder's mode switch) carries `data-part="segmented"` and
+    `data-part="segmented-item"`, and its classes now read `--udc-segmented-*` tokens with the
+    former values as fallbacks, so it looks the same and can be themed. The chart's root gains
+    `data-orientation`, `data-sort` and `data-value-labels`, the chart tab `data-view`. Test
+    ids, roles and texts are unchanged. A snapshot of yours over a jsudc view sees the new
+    attributes and class names; a selector on a test id or a role does not care.
+  - **The stylesheet and the dictionaries grow, nothing in them changes**: seventeen new
+    strings (the chart as a table, a file drop zone, the kanban's "Show fewer", a count with
+    the unfiltered total, a columns reset), in en, sr, de and it; none of the existing ones
+    changed or went away. Each site's script is about 26 kB larger (7 kB gzipped) and its
+    stylesheet 18 kB (3 kB gzipped).
+
 ## [1.3.0] - 2026-12-16
 
 **`@jsudc/*` 0.19, and a server that outlives a lost PostgreSQL connection.** The three jsudc

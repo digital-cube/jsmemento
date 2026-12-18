@@ -40,8 +40,9 @@ function collectionOf(body: unknown): string | null {
 }
 
 /**
- * Actions that change data or schema need `write`; everything else reads. Every action of
- * `@jsudc/core`'s `ACTION_NAMES` is placed by test/udc.test.ts: a new one fails there.
+ * Actions that change data or schema need `write`; everything else reads (`distinct`, the
+ * values found in a field, among them). Every action of `@jsudc/core`'s `ACTION_NAMES` is
+ * placed by test/udc.test.ts: a new one fails there.
  */
 const WRITE_ACTIONS = new Set([
   "mutate",

@@ -109,6 +109,19 @@ describe("UDC auth", () => {
     expect((await err("mutate_many", bulk, fx.keys.write)).code).toBe("unsupported_op");
   });
 
+  it("takes distinct from a read key and says its own sources have none", async () => {
+    const ask = { collection: "events", field: "event_type" };
+    expect((await err("distinct", ask, null)).code).toBe("forbidden");
+    for (const collection of ["events", "cpu_load", "activity"]) {
+      const described = await ok("describe", { collection });
+      expect(described.capabilities.distinct, collection).toBe(false);
+      expect(await err("distinct", { ...ask, collection })).toMatchObject({
+        code: "unsupported_op",
+        message: `collection ${collection} does not support distinct (distinct: false)`,
+      });
+    }
+  });
+
   it("leaves the plugin's health check open", async () => {
     const response = await fx.app.inject({ method: "GET", url: "/memento/healthz" });
     expect(response.json()).toEqual({ ok: true });
@@ -119,7 +132,9 @@ describe("UDC auth", () => {
     expect(scopeForAction("schema.add_field")).toBe("write");
     // Every action of the installed @jsudc/core is placed on purpose: one a jsudc release adds
     // fails here until it is listed, instead of being served to a `read` key by default.
-    const reads = ["collections", "describe", "list", "read", "source.read"];
+    // `distinct` (@jsudc/core 0.20): the values found in one field, under the caller's row
+    // scope. It shows nothing `list` does not, so it is a read.
+    const reads = ["collections", "describe", "distinct", "list", "read", "source.read"];
     const writes = [
       "mutate",
       "mutate_many",

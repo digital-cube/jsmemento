@@ -270,7 +270,11 @@ Actions: `collections`, `describe`, `list` (filter DSL, sort, offset paging, exa
 `read`. A collection registered with `auth: "session" | "admin"` (`MementoRegistry`, see
 [Accounts](#session-collections)) takes the session cookie instead of a key. Every collection is read-only — events are immutable, push them with
 `POST /memento/events`; `mutate`, `mutate_many` and the schema edits answer `unsupported_op`
-(to a key with the `write` scope; one without it is `forbidden` first). A sort on a text
+(to a key with the `write` scope; one without it is `forbidden` first). `distinct` (the
+values found in one field, `@jsudc/server` 0.20; `read` scope) is answered by `menu` only:
+the other collections are served by memento's own sources, report
+`capabilities.distinct: false` in `describe` and answer `unsupported_op`, as does `menu` where
+one process serves both sites. A sort on a text
 field compares Unicode code points (`COLLATE "C"` on PostgreSQL, `BINARY` on SQLite), so the
 order is the same on every database whatever its collation: `USER_LOGIN` before `_generic`,
 upper case before lower case.
@@ -301,7 +305,7 @@ curl -s localhost:8000/memento/udc/list -H "Authorization: Bearer mk_…" \
 
 `GET /memento/healthz` (the UDC plugin's own liveness, no key) answers `{"ok":true}`.
 Embedding the plugin: `mementoPlugin`'s `udc` option takes your own `CollectionRegistry`, or
-`false` to serve none. Built with `@jsudc/*` 0.19, like memento's own (a registry with
+`false` to serve none. Built with `@jsudc/*` 0.21, like memento's own (a registry with
 `postgres_jsonb` or `postgres_table` collections imports their pieces from
 `@jsudc/server/postgres`, where `@jsudc/server` 0.7 moved them). At startup
 `@jsudc/server` checks every `lookup` field and `row_link` of the registry against the
