@@ -6,7 +6,7 @@
 # advisory lock, so its siblings may start at the same time).
 #
 # Runs packages/server/dist/server.js of the app checkout /home/digital/sites/examples.memento-service.org/src, which
-# deploy/examples/prod.sh builds at a release tag (default v1.4.0, --ref for another).
+# deploy/examples/prod.sh builds at a release tag (default v1.5.0, --ref for another).
 # This file lives in the deploy checkout /home/digital/sites/examples.memento-service.org/ops (origin/main): a release tag older than
 # the deploy scripts has no deploy/examples/ of its own.
 #

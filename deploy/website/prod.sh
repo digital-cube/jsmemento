@@ -6,7 +6,7 @@
 # Two checkouts of digital-cube/jsmemento under $ROOT, one clone (src/ is the repository,
 # ops/ a `git worktree` of it), as deploy/examples/prod.sh has them:
 #   src/  the SITE, detached at a release: by default the newest v<x.y.z> tag on origin
-#         (v1.4.0 today), --ref <tag|branch|sha> for another (a rollback is --ref <older tag>).
+#         (v1.5.0 today), --ref <tag|branch|sha> for another (a rollback is --ref <older tag>).
 #         Production serves releases, not main: the footer names the tag and its date.
 #   ops/  the DEPLOYMENT files, detached at origin/main (--deploy-branch): this script and the
 #         vhost. They are newer than the tag they deploy (v1.1.0 has no deploy/website/prod.sh),

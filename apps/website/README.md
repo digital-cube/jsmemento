@@ -149,7 +149,7 @@ override `DocsFooter.astro`) and what the Packages list and table add:
 
 | shown | where it comes from |
 |---|---|
-| `v1.4.0` | the root `package.json` |
+| `v1.5.0` | the root `package.json` |
 | `released 2026-12-16` | the commit date of the newest `v<x.y.z>` tag reachable from the built commit (`git describe`, then `git log -1 --format=%cI <tag>`); without git history or without a tag (a tarball, a shallow clone) the `## [x.y.z] - <date>` heading of `CHANGELOG.md` for that version, said so in the hover. Beside the image on the home page: the tag and its date, or "no release tag yet" and the changelog's date |
 | `built 2026-11-16 17:01 UTC` | the clock of the build, UTC (`SOURCE_DATE_EPOCH` when set) |
 | `38705b6` | `git rev-parse HEAD`, linked to the commit on GitHub; left out without git |

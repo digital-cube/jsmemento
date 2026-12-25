@@ -7,12 +7,12 @@ covers what both have in common and the PostgreSQL stack of `docker-compose.yaml
 
 | tag | built from |
 |---|---|
-| `1.4.0`, `1.4`, `1`, `latest` | the release tag `v1.4.0` (`latest` always follows the newest tag; `1.3.0` and `1.3` stay the release before it) |
+| `1.5.0`, `1.5`, `1`, `latest` | the release tag `v1.5.0` (`latest` always follows the newest tag; `1.4.0` and `1.4` stay the release before it) |
 | `main`, `edge` | the newest commit on `main` |
 | `sha-<short>` | that commit |
 
 Images are multi-arch (`linux/amd64`, `linux/arm64`) and carry a build provenance attestation
-(`gh attestation verify oci://ghcr.io/digital-cube/jsmemento:1.4.0 -R digital-cube/jsmemento`).
+(`gh attestation verify oci://ghcr.io/digital-cube/jsmemento:1.5.0 -R digital-cube/jsmemento`).
 
 ## Quick start: `docker-compose.yaml`
 
@@ -24,7 +24,7 @@ Redis 7, with health checks and named volumes.
 # pin a release, or use :main for the newest commit (or build it here with --build).
 cat > .env <<'ENV'
 POSTGRES_PASSWORD=change-me
-MEMENTO_IMAGE=ghcr.io/digital-cube/jsmemento:1.4.0
+MEMENTO_IMAGE=ghcr.io/digital-cube/jsmemento:1.5.0
 ENV
 
 docker compose -f docker-compose.yaml up -d --wait memento   # + postgres and redis, its dependencies
@@ -60,7 +60,7 @@ full stack.
 
 PostgreSQL and Redis are published on `127.0.0.1` only; set `POSTGRES_BIND` / `REDIS_BIND`
 to change that, or remove their `ports:` when nothing outside the stack needs them.
-`MEMENTO_IMAGE` picks another image (e.g. a pinned `ghcr.io/digital-cube/jsmemento:1.4.0`).
+`MEMENTO_IMAGE` picks another image (e.g. a pinned `ghcr.io/digital-cube/jsmemento:1.5.0`).
 
 Upgrade: `docker compose -f docker-compose.yaml pull memento && docker compose -f docker-compose.yaml up -d`.
 The server applies pending migrations when it starts, under a PostgreSQL advisory lock, so
@@ -158,7 +158,7 @@ docker build -t jsmemento .                         # from the repository root
 docker run -d -p 3000:3000 \
   -e DATABASE_URL=postgresql://user:pass@db:5432/jsmemento \
   -e REDIS_URL=redis://redis:6379/0 \
-  ghcr.io/digital-cube/jsmemento:1.4.0
+  ghcr.io/digital-cube/jsmemento:1.5.0
 ```
 
 - Base `node:26-bookworm-slim` (Node 26 LTS; the images up to 1.1.0: Node 24); runs as the
@@ -429,7 +429,7 @@ mementoservice repository's copy; a redeploy of that vhost from there would take
 (`ssh digitalcube-production-websites` from the stage VM, as `digital`), next to `jsudc.dev`
 and `vol-a.com`; `https://www.memento-service.org/` answers a **301** to the apex, path and
 query kept. Production serves **releases**: the newest `v<x.y.z>` tag by default, so the footer
-reads `v1.4.0 · released <date> · built … · <sha>`. TLS ends at the edge, which forwards
+reads `v1.5.0 · released <date> · built … · <sha>`. TLS ends at the edge, which forwards
 both names to this VM's `:80`.
 
 ```bash
@@ -552,13 +552,13 @@ reaches production with the next `prod.sh` run, whatever release it deploys.
 ```bash
 ssh digitalcube-production-websites
 cd ~/sites/examples.memento-service.org
-ops/deploy/examples/prod.sh                      # redeploy (the units, vhosts and checks); v1.4.0
-ops/deploy/examples/prod.sh --ref v1.4.0         # a new release: fetch, build, restart, check
-ops/deploy/examples/prod.sh --ref v1.2.0         # roll back to the previous release
+ops/deploy/examples/prod.sh                      # redeploy (the units, vhosts and checks); v1.5.0
+ops/deploy/examples/prod.sh --ref v1.5.0         # a new release: fetch, build, restart, check
+ops/deploy/examples/prod.sh --ref v1.4.0         # roll back to the previous release
 ops/deploy/examples/prod.sh --help               # options and exit codes
 ```
 
-**The default `--ref`** is the current release (`DEFAULT_REF` in the script, `v1.4.0`), moved
+**The default `--ref`** is the current release (`DEFAULT_REF` in the script, `v1.5.0`), moved
 with each release's version bump; a run without `--ref` deploys it. `ops/` follows `main`, so
 between the merge of a bump and the push of its tag the default names a tag that is not there
 yet: the run stops at "no tag, branch or commit" before it builds or restarts anything, and

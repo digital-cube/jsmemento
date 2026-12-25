@@ -7,6 +7,24 @@ share one version.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25
+
+**`@jsudc/*` 0.25.** The three jsudc packages move from 0.21.0 to 0.25.0, four releases in one
+step, and that is the whole release: memento's own code behaves as it did in 1.4.0. The two sites
+get darker borders on some buttons, a jsudc bug that a later release fixes (*Known issues*).
+
+**Upgrading from 1.4.0 needs no migration**: the database schema is the same on PostgreSQL and
+on SQLite, and so are the collections, the rows they serve, the HTTP API and what the image
+holds. Code that embeds `@jsmemento/server` with its own `CollectionRegistry` has to move its
+`@jsudc/core` and `@jsudc/server` to 0.25, and its `@jsudc/react` with them where it draws those
+collections in the same project; nobody else has to do anything. Code that uses
+`@jsmemento/react`, `core`, `cli` or `lookups`, a producer on the HTTP API, and a deployment of
+the image need nothing.
+
+The tag `v1.5.0` publishes the image `ghcr.io/digital-cube/jsmemento` as `:1.5.0`, `:1.5`,
+`:1` and `:latest` (`:1.4.0` and `:1.4` stay the previous release), and `@jsmemento/core`,
+`server`, `cli`, `react` and `lookups` 1.5.0 on npm.
+
 ### Changed
 
 - **`@jsudc/*` 0.25.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.21.0 → 0.25.0,
@@ -829,7 +847,8 @@ real-time WebSocket streaming, chats, Handlebars rendering, a CLI and React comp
 - **Phase 1 — core API & multitenancy**: pnpm/Turbo monorepo, Zod protocol, Drizzle schema
   with immutable events, API keys with scopes, events / query / entity history / describe.
 
-[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.5.0
 [1.4.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.4.0
 [1.3.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.3.0
 [1.2.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.2.0
