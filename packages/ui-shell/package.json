@@ -15,8 +15,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@jsudc/core": "0.21.0",
-    "@jsudc/react": "0.21.0",
+    "@jsudc/core": "0.25.0",
+    "@jsudc/react": "0.25.0",
     "@jsmemento/core": "workspace:*",
     "@tanstack/react-query": "^5.105.0",
     "lucide-react": "^1.65.0"

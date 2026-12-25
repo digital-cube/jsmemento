@@ -7,6 +7,46 @@ share one version.
 
 ## [Unreleased]
 
+### Changed
+
+- **`@jsudc/*` 0.25.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.21.0 → 0.25.0,
+  pinned exactly as before). Four jsudc releases in one step: options for the pager, the footer,
+  the toolbar, dialogs, the kanban, the planner and pinned columns, a person's own order of a
+  table's columns, and design tokens for the kit. Every option is opt-in and memento sets none
+  of them. Memento's collections, the rows they serve and the database are unchanged, and no
+  code or test of memento changed for the bump. What a host sees:
+  - **Embedding `@jsmemento/server` (`mementoPlugin`'s `udc` option, your own
+    `CollectionRegistry`):** your `@jsudc/core` and `@jsudc/server` have to be 0.25 too (their
+    peer range is `^0.25.0`). `@jsudc/server` itself has no change in the four releases, and
+    there is no new protocol action. A `Source` and a view of yours need no change: the new view
+    keys (`page_size_pages`, `column_order`, a column's `cell_color` and `pin_above`,
+    `kanban_options.lanes.narrow`, `sort_indicator: user`) are optional, with no default written.
+  - **`@jsmemento/react`, `core`, `cli` and `lookups` do not depend on jsudc**: nothing changes
+    for code that uses them. A page of yours that draws memento's collections with
+    `@jsudc/react` moves it on its own schedule; `describe` answers byte for byte what it did.
+  - **The two sites look different in two places**, compared side by side with 1.4.0 on the same
+    data (tables, toolbar, search, sorting, filter builder, date picker, pager, charts, both
+    sites, light and dark): the borders under *Known issues*, and the pager's gap, which is an
+    icon instead of the text "…". Everything else is the same to the pixel.
+  - **The pager** wraps on a narrow screen instead of running off the right edge, and shows
+    fewer page numbers there; the number of the page you are on takes no click any more.
+  - **The markup gains attributes and classes**: `data-height` on the data view, `data-part` on
+    the infinite footer and on the search icon, and many of the kit's classes now read `--udc-*`
+    tokens with the former values as fallbacks. Test ids, roles and texts are unchanged except
+    for the pager's gap. A snapshot of yours over a jsudc view sees it; a selector on a test id
+    or a role does not.
+  - Each site's script and its stylesheet are about 19 kB larger each (6 kB and 3 kB gzipped).
+
+### Known issues
+
+- **Outline buttons have a dark border** on the examples and service sites (*Filter*, *Pause*,
+  *Clear all filters*): near black in light, near white in dark, where 1.4.0 drew light grey and
+  dark grey. Nothing else about the buttons changes. It is a bug of `@jsudc/react` 0.24.0 and
+  0.25.0, whose `styles.css` reads `--color-border-strong` without declaring it; the fix is
+  written and comes with a later jsudc release. A page of yours that imports
+  `@jsudc/react/styles.css` in those versions has it too, and gets the former border with
+  `:root, .dark { --color-border-strong: var(--border-strong); }`.
+
 ## [1.4.0] - 2026-12-18
 
 **`@jsudc/*` 0.21.** The three jsudc packages move from 0.19.0 to 0.21.0, two additive
