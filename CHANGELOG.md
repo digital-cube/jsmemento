@@ -7,6 +7,35 @@ share one version.
 
 ## [Unreleased]
 
+### Changed
+
+- **`@jsudc/*` 0.26.0** (`@jsudc/core`, `@jsudc/server` and `@jsudc/react` 0.25.0 → 0.26.0,
+  pinned exactly as before). One jsudc release, all of it options for `@jsudc/react`'s planner,
+  which memento's sites do not draw. Memento's collections, the rows they serve and the database
+  are unchanged, and no test of memento changed for the bump. What a host sees:
+  - **Embedding `@jsmemento/server` (`mementoPlugin`'s `udc` option, your own
+    `CollectionRegistry`):** your `@jsudc/core` and `@jsudc/server` have to be 0.26 too (their
+    peer range is `^0.26.0`). Neither has a change of its own in 0.26.0: no new protocol action,
+    no new view key. A `Source` and a view of yours need no change.
+  - **`@jsmemento/react`, `core`, `cli` and `lookups` do not depend on jsudc**: nothing changes
+    for code that uses them. A page of yours that draws memento's collections with
+    `@jsudc/react` moves it on its own schedule; `describe` answers byte for byte what it did.
+  - **A page of yours that draws jsudc's planner**: read "Upgrading from 0.25.0" in
+    `@jsudc/react`'s changelog. `onViewChange` is now called while the Week scrolls, and a
+    hand-written `PlannerHandle` or `PlannerView` (a test's mock) needs the new members.
+
+### Fixed
+
+- **Outline buttons on the examples and service sites have their 1.4.0 border back** (*Filter*,
+  *Pause*, *Clear all filters*): light grey in light, dark grey in dark, where 1.5.0
+  drew near black and near white. The bug is `@jsudc/react`'s, whose `styles.css` reads
+  `--color-border-strong` without declaring it, and it is still there in 0.26.0; the two sites
+  now declare the token themselves, in the stylesheet they share. Compared side by side with
+  1.5.0 on the same data (tables, toolbar, search, sorting, filter builder, date picker, pager,
+  dialogs, charts, both sites, light and dark), nothing else looks different. **A page of your
+  own that imports `@jsudc/react/styles.css` 0.24.0 to 0.26.0 still needs the rule**, after that
+  import: `:root, .dark { --color-border-strong: var(--border-strong); }`.
+
 ## [1.5.0] - 2026-12-25
 
 **`@jsudc/*` 0.25.** The three jsudc packages move from 0.21.0 to 0.25.0, four releases in one

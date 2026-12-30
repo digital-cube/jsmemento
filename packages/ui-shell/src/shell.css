@@ -42,6 +42,17 @@
   color-scheme: dark;
 }
 
+/*
+ * Workaround for @jsudc/react 0.24.0 to 0.26.0: its styles.css reads `--color-border-strong` (the
+ * border of outline buttons and of fields) and declares it nowhere, so the border falls back to
+ * the text colour. Remove this rule when jsudc declares the token itself. Both classes: a
+ * custom property holding a var() is resolved where it is declared, so `.dark` needs its own.
+ */
+:root,
+.dark {
+  --color-border-strong: var(--border-strong);
+}
+
 * {
   box-sizing: border-box;
 }
