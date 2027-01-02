@@ -1,6 +1,6 @@
 import { asc, eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { runWithTenant } from "../src/context.js";
+import { runWithTenant, type TenantContext } from "../src/context.js";
 import { dialect } from "../src/db/index.js";
 import { apiKeys, apiKeyUsage, events, tenants, users } from "../src/db/schema.js";
 import { registerUser } from "../src/services/accounts.js";
@@ -261,22 +261,24 @@ describe(`the same answers on both databases (${dialect.name})`, () => {
     });
     await handle.db.update(users).set({ isAdmin: true }).where(eq(users.id, ana.user.id));
     const source = adminUsersSource(handle.db);
-    const admins = await source.list({
-      filter: { field: "is_admin", op: "eq", value: true },
-    });
+    const admin: TenantContext = {
+      tenantId: ana.tenant.id,
+      tenantSlug: ana.tenant.slug,
+      tenantName: ana.tenant.name,
+      apiKeyId: null,
+      scopes: ["admin"],
+      isAdmin: true,
+    };
+    const list = (value: string | boolean) =>
+      runWithTenant(admin, () => source.list({ filter: { field: "is_admin", op: "eq", value } }));
+    const admins = await list(true);
     expect(admins.rows.map((r) => [r.email, r.is_admin, r.email_verified])).toEqual([
       ["ana@example.com", true, false],
     ]);
-    const others = await source.list({
-      filter: { field: "is_admin", op: "eq", value: "false" },
-    });
+    const others = await list("false");
     expect(others.rows.map((r) => [r.email, r.is_admin, r.disabled])).toEqual([
       ["igor@example.com", false, false],
     ]);
-    await expect(
-      source.list({
-        filter: { field: "is_admin", op: "eq", value: "yes" },
-      }),
-    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(list("yes")).rejects.toMatchObject({ code: "validation_error" });
   });
 });

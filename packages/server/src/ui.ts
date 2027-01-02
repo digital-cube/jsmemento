@@ -85,7 +85,8 @@ function siteRoutes(
     if (zips.size > 0) {
       app.addHook("onRequest", async (request, reply) => {
         if (request.method !== "GET" && request.method !== "HEAD") return;
-        const zip = zips.get(request.url.split("?")[0] ?? "");
+        // The matched static route, not `request.url`: an escaped path is the same file.
+        const zip = zips.get(request.routeOptions.url ?? "");
         if (!zip) return;
         return reply.header("cache-control", "no-cache").type("application/zip").send(zip);
       });

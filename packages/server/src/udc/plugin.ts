@@ -65,10 +65,34 @@ export function scopeForAction(action: string): Scope {
   return WRITE_ACTIONS.has(action) ? "write" : "read";
 }
 
-/** The action of a `/udc/<action>` URL, `null` for any other URL. */
+/**
+ * The action of a `/udc/<action>` URL, `null` for any other URL. It reads the text of a URL,
+ * which is not what the router matched (`/%75dc/list` is `/udc/list` to it, and `null` here):
+ * never decide with it whether a request needs a credential.
+ *
+ * @deprecated Not used by memento any more. In a hook read `request.routeOptions.url`.
+ */
 export function actionOf(url: string): string | null {
   const match = /\/udc\/([^/?#]+)/.exec(url);
   return match ? decodeURIComponent(match[1] as string) : null;
+}
+
+/**
+ * What the router matched, for a request to a plugin mounted at `prefix`: the action of its
+ * `/udc/<action>` route, and `null` only for `GET /healthz`, the one route that needs no
+ * credential. Any other route answers `""`, which is authenticated like an action nobody
+ * serves. Never `request.url`: the router decodes the path, and a host may have it ignore case
+ * or extra slashes, so the URL of a matched route need not contain `/udc/`.
+ */
+function matchedAction(request: FastifyRequest, prefix: string): string | null {
+  const base = prefix.replace(/\/$/, "");
+  const route = request.routeOptions.url ?? "";
+  if (route === `${base}/healthz`) return null;
+  if (!route.startsWith(`${base}/udc/`)) return "";
+  const action = route.slice(`${base}/udc/`.length);
+  if (action === ":action") return (request.params as { action?: string }).action ?? "";
+  // `files/blob`: the first segment, as in the URL.
+  return action.split("/")[0] ?? "";
 }
 
 function refuse(
@@ -162,7 +186,7 @@ export const udcRoutes: FastifyPluginAsync<UdcRoutesOptions> = async (
 
   // preValidation, not onRequest: the collection (and so its credential) is in the body.
   app.addHook("preValidation", async (request, reply) => {
-    const action = actionOf(request.url);
+    const action = matchedAction(request, app.prefix);
     if (action === null) return; // the plugin's GET /healthz needs no key
     const collection = collectionOf(request.body);
     const auth = collection === null ? null : collectionAuth(registry, collection);
@@ -199,9 +223,8 @@ export const udcRoutes: FastifyPluginAsync<UdcRoutesOptions> = async (
   if (usage) {
     app.addHook("preSerialization", async (request, _reply, payload: unknown) => {
       const tenant = request.tenant;
-      if (!tenant?.apiKeyId || !isMetered(tenant) || actionOf(request.url) !== "list") {
-        return payload;
-      }
+      if (!tenant?.apiKeyId || !isMetered(tenant)) return payload;
+      if (matchedAction(request, app.prefix) !== "list") return payload;
       const rows = (payload as { payload?: { rows?: unknown } } | null)?.payload?.rows;
       if (Array.isArray(rows)) {
         usage.add(tenant.apiKeyId, tenant.tenantId, { rows_read: rows.length });

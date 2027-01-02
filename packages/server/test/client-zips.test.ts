@@ -118,6 +118,16 @@ describe("client zips", () => {
     }
   });
 
+  it("are the same localized files on an escaped spelling of the path", async () => {
+    const app = await serve("https://memento.test.example");
+    const plain = await app.inject({ method: "GET", url: "/clients/python.zip" });
+    for (const url of ["/clients/%70ython.zip", "/%63lients/python%2Ezip?v=1"]) {
+      const response = await app.inject({ method: "GET", url });
+      expect(response.statusCode, url).toBe(200);
+      expect(Buffer.compare(response.rawPayload, plain.rawPayload), url).toBe(0);
+    }
+  });
+
   it("served by stage name stage", async () => {
     const app = await serve(`https://${STAGE}`);
     const files = await download(app, "javascript");

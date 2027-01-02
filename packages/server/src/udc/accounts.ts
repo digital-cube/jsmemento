@@ -1,6 +1,6 @@
-import { type ViewConfigInput, ViewConfigSchema } from "@jsudc/core";
+import { UdcError, type ViewConfigInput, ViewConfigSchema } from "@jsudc/core";
 import { and, count, eq, isNotNull, isNull, type SQL, type SQLWrapper, sql } from "drizzle-orm";
-import { requireTenant } from "../context.js";
+import { currentTenant, requireTenant } from "../context.js";
 import { type Database, dialect } from "../db/index.js";
 import { apiKeys, apiKeyUsage, events, tenants, tenantUsers, users } from "../db/schema.js";
 import type { QuotaGuard } from "../quota.js";
@@ -95,6 +95,15 @@ function hydrateUsedToday(quota: QuotaGuard) {
   };
 }
 
+/**
+ * The scope of a source that answers for every tenant: no condition on the rows, so the caller
+ * must be an administrator. `udcRoutes` has checked that already; a request that reaches the
+ * source without its context is refused here instead of reading every row.
+ */
+function requireAdmin(): void {
+  if (!currentTenant()?.isAdmin) throw new UdcError("forbidden", "this needs an administrator");
+}
+
 /** `api_keys` (the session's tenant) or `admin_api_keys` (every tenant, with owner columns). */
 export function apiKeysSource(
   db: Database,
@@ -126,10 +135,13 @@ export function apiKeysSource(
         .innerJoin(tenants, eq(tenants.id, apiKeys.tenantId))
         .leftJoin(users, eq(users.id, apiKeys.createdBy))
         .$dynamic(),
-    scope: () =>
-      admin
-        ? isNull(apiKeys.deletedAt)
-        : and(eq(apiKeys.tenantId, requireTenant().tenantId), isNull(apiKeys.deletedAt)),
+    scope: () => {
+      if (admin) {
+        requireAdmin();
+        return isNull(apiKeys.deletedAt);
+      }
+      return and(eq(apiKeys.tenantId, requireTenant().tenantId), isNull(apiKeys.deletedAt));
+    },
     defaultSort: [{ field: "created_at", dir: "desc" }],
     hydrate: hydrateUsedToday(quota),
     readOnlyMessage: "keys change through POST/PATCH/DELETE /keys",
@@ -203,7 +215,10 @@ export function adminUsersSource(db: Database): TableCollectionSource {
     id: users.id,
     select: (selection) => join(base(selection)) as never,
     count: () => join(base({ total: count() })) as never,
-    scope: () => undefined,
+    scope: () => {
+      requireAdmin();
+      return undefined;
+    },
     defaultSort: [{ field: "created_at", dir: "desc" }],
     readOnlyMessage: "users change through POST /admin/users/:id/disable|enable",
   });
