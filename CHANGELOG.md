@@ -7,6 +7,63 @@ share one version.
 
 ## [Unreleased]
 
+## [1.6.1] - 2027-01-02
+
+**A security release: upgrade every server from 1.1.0 to 1.6.0.** A request without an API key
+or a session could reach the UDC collections (`POST /memento/udc/<action>`) by writing the path
+another way. With self-service accounts on, that listed every user and every API key record.
+
+**Upgrading from 1.6.0 needs no migration and no configuration change**, and no change to code
+that embeds `@jsmemento/server`, unless it calls the two administrators' sources directly (last
+entry under Security). `@jsmemento/core`, `react`, `cli` and `lookups` have no change of
+their own; they share the version.
+
+The tag `v1.6.1` publishes the image `ghcr.io/digital-cube/jsmemento` as `:1.6.1`, `:1.6`,
+`:1` and `:latest` (`:1.6.0` stays the previous release), and `@jsmemento/core`, `server`,
+`cli`, `react` and `lookups` 1.6.1 on npm.
+
+### Security
+
+- **Authentication bypass on the UDC routes of `@jsmemento/server`** (CWE-288).
+  CVE: not assigned yet.
+  The check in front of those routes looked for `/udc/` in the text of the URL, while the router
+  decodes percent escapes before it picks the route. A path with one letter of `udc` escaped
+  therefore reached the collection with no credential checked, and was not metered. The check now
+  reads the route the router matched; only `GET /healthz` answers without a credential.
+  - **Affected:** 1.1.0 to 1.6.0, the npm package and the Docker image, on PostgreSQL and on
+    SQLite. Fixed in 1.6.1; older release lines get no fix of their own.
+  - **With `MEMENTO_ACCOUNTS=true`** (off by default; the `service` container of
+    `docker-compose.yaml` turns it on): every row of `admin_users` and `admin_api_keys` could be
+    read, that is users' emails, names and tenants, and the keys' owners, names, prefixes, scopes,
+    limits and usage. Full key values were not in the answer: memento stores only their hash.
+  - **With accounts off:** the names of the collections, the schema of `events` and the other
+    event collections, and the menu file when one is configured. Events themselves were not
+    readable in either case: those collections refuse a request without a tenant.
+  - **A host that serves its own collections** (`mementoPlugin`'s `udc` option): what they answer
+    or change without a tenant context was reachable the same way, writes included. Check those
+    sources.
+  - **Until you can upgrade:** set `MEMENTO_ACCOUNTS=false`, which removes `admin_users` and
+    `admin_api_keys`. What is listed under "accounts off" stays reachable.
+  - **To see whether it was used:** look in the proxy's access log for a `POST` whose path holds
+    a `%` and ends in a UDC action, such as `/memento/%75dc/list`.
+  - Reported privately by **F1Security Team HLML (@HLMLSAMDO)**. Thank you.
+- **`admin_users` and `admin_api_keys` refuse anyone but an administrator by themselves**, not
+  only through the check in front of them. Code that calls the exported `adminUsersSource` or
+  `apiKeysSource(…, true)` directly has to run it in the context of an administrator
+  (`runWithTenant` with `isAdmin: true`); without one they answer `forbidden`.
+
+### Deprecated
+
+- **`actionOf(url)`** of `@jsmemento/server` still works and is no longer used: it reads the text
+  of a URL, which is not what the router matched. In a hook of your own read
+  `request.routeOptions.url`.
+
+### Fixed
+
+- **The client zips of the service site** (`/clients/<language>.zip`) are the ones that name this
+  instance on an escaped path too; it used to get the file as built, which names the production
+  service.
+
 ## [1.6.0] - 2026-12-30
 
 **`@jsudc/*` 0.26, and the buttons' borders.** The three jsudc packages move from 0.25.0 to
@@ -894,7 +951,8 @@ real-time WebSocket streaming, chats, Handlebars rendering, a CLI and React comp
 - **Phase 1 — core API & multitenancy**: pnpm/Turbo monorepo, Zod protocol, Drizzle schema
   with immutable events, API keys with scopes, events / query / entity history / describe.
 
-[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/digital-cube/jsmemento/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/digital-cube/jsmemento/releases/tag/v1.6.1
 [1.6.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.6.0
 [1.5.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.5.0
 [1.4.0]: https://github.com/digital-cube/jsmemento/releases/tag/v1.4.0
